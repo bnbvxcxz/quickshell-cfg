@@ -169,9 +169,11 @@ Item {
 
                 delegate: NotificationCard {
                     id: histCard
+                    required property var model
+                    required property int index
 
                     width: list.width
-                    itemData: model
+                    itemData: histCard.model
                     scaleFactor: root.scaleFactor
                     isToast: false
 
