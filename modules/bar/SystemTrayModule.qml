@@ -65,32 +65,10 @@ BarModule {
         }
     }
 
-    // Overlay backdrop keeps the menu popup above Overlay-layer drawers and catches outside clicks.
-    PanelWindow {
-        id: trayBackdrop
-        visible: root.menuOpen && root.barWindowRef !== null && root.activeAnchor !== null && menuOpener.children.values.length > 0
-        screen: root.barWindowRef ? root.barWindowRef.screen : null
-        WlrLayershell.layer: WlrLayer.Overlay
-        WlrLayershell.namespace: "quickshell-tray-backdrop"
-        WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-        WlrLayershell.exclusionMode: ExclusionMode.Ignore
-        anchors { top: true; bottom: true; left: true; right: true }
-        color: "transparent"
-
-        MouseArea {
-            anchors.fill: parent
-            acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
-            onClicked: {
-                Logger.debug("Tray", "Backdrop click -> close menu");
-                root.menuOpen = false;
-            }
-        }
-    }
-
     PopupWindow {
         id: trayMenuPopup
-        visible: trayBackdrop.visible
-        anchor.window: trayBackdrop
+        visible: root.menuOpen && root.barWindowRef !== null && root.activeAnchor !== null && (menuOpener.children.values.length > 0 || root.menuStack.length > 0)
+        anchor.window: root.barWindowRef
         anchor.rect: {
             if (!root.barWindowRef || !root.activeAnchor) return Qt.rect(0, 0, 1, 1);
             let pt = root.barWindowRef.contentItem.mapFromItem(root.activeAnchor, 0, 0);

@@ -165,23 +165,33 @@ Item {
 
     function activateNotification(nid, appName, desktopEntry) {
         let acts = actionMap[nid] || [];
+        let targetAct = null;
 
-        // Discord and Electron clients emit a "default" DBus action that jumps to the target channel.
+        // Prefer standard "default"/"activate" DBus actions, falling back to the first invokable action.
         for (let i = 0; i < acts.length; i++) {
             let a = acts[i];
-            if (!a) continue;
+            if (!a || typeof a.invoke !== "function") continue;
             let id = String(a.identifier !== undefined ? a.identifier : (a.id !== undefined ? a.id : "")).toLowerCase();
-            if ((id === "default" || id === "activate" || acts.length === 1) && typeof a.invoke === "function") {
-                try { a.invoke(); } catch(e) { Logger.warn("Notifications", `Activate invoke failed #${nid}: ${e}`); }
+            if (id === "default" || id === "activate") {
+                targetAct = a;
                 break;
             }
+            if (!targetAct) targetAct = a;
+        }
+
+        let invoked = false;
+        if (targetAct) {
+            try {
+                targetAct.invoke();
+                invoked = true;
+            } catch(e) { Logger.warn("Notifications", `Activate invoke failed #${nid}: ${e}`); }
         }
 
         let n = notifMap[nid];
         let app = appName || (n ? n.appName : "");
         let entry = desktopEntry || (n ? n.desktopEntry : "");
 
-        Logger.debug("Notifications", `Activated #${nid} (${app || entry || "unknown"})`);
+        Logger.debug("Notifications", `Activated #${nid} (${app || entry || "unknown"}, acts=${acts.length}, invoked=${invoked})`);
         CompositorAdapter.focusApp(app, entry);
         removeToastById(nid);
     }
