@@ -35,24 +35,14 @@ PanelWindow {
     property bool act: false
 
     readonly property bool hasFill: !isMute && prg > 0.0
+    readonly property bool showOnThisScreen: root.act && root.isTargetScreen
 
-    visible: root.isTargetScreen && box.opacity > 0.0
-
-    onIsTargetScreenChanged: {
-        if (!isTargetScreen) {
-            root.act = false;
-            hide.stop();
-        }
-    }
+    // Hide old screen immediately on monitor switch while keeping act/timer alive for handoff.
+    visible: root.isTargetScreen && (root.act || box.opacity > 0.0)
 
     Connections {
         target: HardwareState
         function onOsdTriggered(t, val, i, m) {
-            if (!root.isTargetScreen) {
-                root.act = false;
-                hide.stop();
-                return;
-            }
             root.type = t;
             root.ico = i;
             root.prg = val;
@@ -72,7 +62,7 @@ PanelWindow {
 
     SpringBehavior {
         id: sprg
-        mode: root.act ? "instant" : "exit"
+        mode: root.showOnThisScreen ? "instant" : "exit"
     }
 
     Rectangle {
@@ -83,11 +73,11 @@ PanelWindow {
         border.color: Qt.alpha(Theme.outline_variant, 0.65)
         border.width: 1
 
-        opacity: root.act ? 1.0 : 0.0
-        scale: root.act ? 1.0 : 0.88
+        opacity: root.showOnThisScreen ? 1.0 : 0.0
+        scale: root.showOnThisScreen ? 1.0 : 0.92
         transformOrigin: Item.Center
 
-        Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
+        Behavior on opacity { NumberAnimation { duration: 100; easing.type: Easing.OutCubic } }
         Behavior on scale { SpringAnimation { spring: sprg.stiffnessVal; damping: sprg.dampingVal; mass: 1.0; epsilon: 0.01 } }
 
         RowLayout {

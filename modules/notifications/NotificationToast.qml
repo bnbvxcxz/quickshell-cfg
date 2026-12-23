@@ -35,12 +35,21 @@ PanelWindow {
     implicitWidth: Math.round(360 * s)
     implicitHeight: col.implicitHeight
     color: "transparent"
-    visible: root.isTargetScreen && rep.count > 0
+    readonly property bool shouldShow: root.isTargetScreen && rep.count > 0
+    // Hide off-screen instances immediately so toasts never duplicate during monitor handoff.
+    visible: shouldShow
 
     ColumnLayout {
         id: col
         anchors.fill: parent
         spacing: Math.round(6 * root.s)
+
+        opacity: root.shouldShow ? 1.0 : 0.0
+        scale: root.shouldShow ? 1.0 : 0.96
+        transformOrigin: Item.TopRight
+
+        Behavior on opacity { NumberAnimation { duration: 110; easing.type: Easing.OutCubic } }
+        Behavior on scale { NumberAnimation { duration: 110; easing.type: Easing.OutCubic } }
 
         Repeater {
             id: rep
