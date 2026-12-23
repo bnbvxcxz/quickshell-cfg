@@ -132,11 +132,13 @@ PanelWindow {
     }
 
     onIsTargetScreenChanged: {
-        Logger.debug("ControlCenter", `${root.screen ? root.screen.name : "?"} target=${isTargetScreen} mode=${screenMode}`);
+        if (!root.screen) return;
+        Logger.debug("ControlCenter", `${root.screen.name} target=${isTargetScreen} mode=${screenMode}`);
         stopAllAnimations();
 
         if (!isTargetScreen) {
             isExpandedMode = false;
+            if (!root.visible) return;
 
             if (screenMode === 2 || (screenMode === 0 && isAnyPanelOpen && activeScreenMode === 2)) {
                 panelBox.x = root.openX;

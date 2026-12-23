@@ -16,12 +16,28 @@ import "./modules/osd"
 Scope {
     id: shellRoot
 
-    property string actScr: (Quickshell.screens.length > 0 && Quickshell.screens[0].name) ? Quickshell.screens[0].name : "eDP-1"
+    function resolveTargetScreen(preferred) {
+        let screens = Quickshell.screens;
+        if (!screens || screens.length === 0) return "";
+        if (preferred) {
+            for (let i = 0; i < screens.length; i++) {
+                if (screens[i] && screens[i].name === preferred) return preferred;
+            }
+        }
+        return (screens[0] && screens[0].name) ? screens[0].name : "";
+    }
+
+    property string actScr: resolveTargetScreen("")
     property string prevScr: actScr
     property bool panelOpen: false
+    property double panelOpenedAt: 0
 
     onPanelOpenChanged: {
         NotificationState.panelOpen = panelOpen;
+        if (panelOpen) {
+            panelOpenedAt = Date.now();
+            lastWinAddr = (actWin && actWin.address) ? actWin.address : "";
+        }
     }
 
     Connections {
@@ -35,16 +51,22 @@ Scope {
     onActWinChanged: {
         if (!actWin) return;
         let addr = actWin.address || "";
-        if (panelOpen && lastWinAddr !== "" && addr !== lastWinAddr) panelOpen = false;
+        if (panelOpen && lastWinAddr !== "" && addr !== lastWinAddr) {
+            // Ignore Niri focus settle right after opening the drawer.
+            if (Date.now() - panelOpenedAt > 250) panelOpen = false;
+        }
         lastWinAddr = addr;
     }
 
     readonly property string focMon: CompositorAdapter.focusMon
+    readonly property string targetScreen: resolveTargetScreen(focMon)
 
     onFocMonChanged: {
-        if (!panelOpen || focMon === "" || focMon === actScr) return;
+        if (!panelOpen || focMon === "") return;
+        let resolved = resolveTargetScreen(focMon);
+        if (!resolved || resolved === actScr) return;
         prevScr = actScr;
-        actScr = focMon;
+        actScr = resolved;
     }
 
     Variants {
@@ -61,7 +83,7 @@ Scope {
         delegate: PanelWindow {
             required property var modelData
             screen: modelData
-            visible: shellRoot.panelOpen
+            visible: shellRoot.panelOpen && shellRoot.actScr !== ""
             WlrLayershell.layer: WlrLayer.Top
             WlrLayershell.namespace: "quickshell-drawer-backdrop"
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
@@ -93,8 +115,11 @@ Scope {
             onRequestClose: shellRoot.panelOpen = false
             onTriggerOpenOnThisScreen: {
                 if (modelData && modelData.name) {
-                    shellRoot.prevScr = shellRoot.actScr;
-                    shellRoot.actScr = modelData.name;
+                    let tgt = shellRoot.resolveTargetScreen(modelData.name);
+                    if (tgt) {
+                        shellRoot.prevScr = shellRoot.actScr;
+                        shellRoot.actScr = tgt;
+                    }
                 }
                 shellRoot.panelOpen = true;
             }
@@ -107,6 +132,7 @@ Scope {
             required property var modelData
             screen: modelData
             model: NotificationState.toastModel
+            isTargetScreen: modelData !== null && modelData.name === shellRoot.targetScreen
         }
     }
 
@@ -115,6 +141,7 @@ Scope {
         delegate: OsdWindow {
             required property var modelData
             screen: modelData
+            isTargetScreen: modelData !== null && modelData.name === shellRoot.targetScreen
         }
     }
 
@@ -122,8 +149,8 @@ Scope {
         target: "drawer"
         function toggle() { shellRoot.togglePanel(""); }
         function open() {
-            let tgt = CompositorAdapter.focusMon;
-            if (!tgt && Quickshell.screens.length > 0) tgt = Quickshell.screens[0].name;
+            let tgt = shellRoot.resolveTargetScreen(CompositorAdapter.focusMon);
+            if (!tgt) return;
             shellRoot.prevScr = shellRoot.actScr ? shellRoot.actScr : tgt;
             shellRoot.actScr = tgt;
             shellRoot.panelOpen = true;
@@ -191,11 +218,11 @@ Scope {
     }
 
     function togglePanel(targetScreen) {
-        let tgt = targetScreen || CompositorAdapter.focusMon;
-        if (!tgt && Quickshell.screens.length > 0) tgt = Quickshell.screens[0].name;
+        let tgt = resolveTargetScreen(targetScreen || CompositorAdapter.focusMon);
+        if (!tgt) return;
 
         if (shellRoot.panelOpen) {
-            if (targetScreen && tgt && tgt !== shellRoot.actScr) {
+            if (targetScreen && tgt !== shellRoot.actScr) {
                 shellRoot.prevScr = shellRoot.actScr;
                 shellRoot.actScr = tgt;
                 Logger.debug("Drawer", `Switched to ${tgt} (prev=${shellRoot.prevScr})`);

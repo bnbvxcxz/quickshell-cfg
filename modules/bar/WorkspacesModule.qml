@@ -162,8 +162,14 @@ Rectangle {
                 id: wsBtn
                 required property var modelData
                 readonly property int wsId: modelData.id
-                property bool isActive: CompositorAdapter.activeWsId === wsId
-                    && (!modelData.output || !CompositorAdapter.focusMon || modelData.output === CompositorAdapter.focusMon)
+                property bool isActive: {
+                    if (modelData.isFocused !== undefined) return !!modelData.isFocused;
+                    if (modelData.isActive !== undefined) {
+                        return !!modelData.isActive && (!modelData.output || modelData.output === CompositorAdapter.focusMon);
+                    }
+                    return CompositorAdapter.activeWsId === wsId
+                        && (!modelData.output || (CompositorAdapter.focusMon !== "" && modelData.output === CompositorAdapter.focusMon));
+                }
                 property bool isOccupied: modelData.windows > 0
 
                 readonly property int hPad: Math.round(8 * root.scaleFactor)

@@ -18,6 +18,7 @@ Item {
     property var workspaces: ([])
     property var outputs: ({})
     property var windowsById: ({})
+    property var _probedOutputs: ({})
 
     Component {
         id: procComp
@@ -83,12 +84,37 @@ Item {
         if (!focusWinProc.running) focusWinProc.running = true;
     }
 
+    function refreshOutputs() {
+        if (!root.socketPath || initOutputs.running) return;
+        initOutputs.running = true;
+    }
+
     function resolveMode(name) {
-        if (!name || !outputs[name]) return 0;
+        if (!name) return 0;
+        if (!outputs[name]) {
+            if (!_probedOutputs[name]) {
+                _probedOutputs[name] = true;
+                refreshOutputs();
+            }
+            return 0;
+        }
         let x = outputs[name].logical ? outputs[name].logical.x : 0;
         if (x < 0) return 2;
         if (x > 0) return 1;
         return 0;
+    }
+
+    function syncFocusFromWindow(w) {
+        if (!w || w.workspace_id === undefined || w.workspace_id === null) return;
+        let list = root.workspaces;
+        for (let i = 0; i < list.length; i++) {
+            let ws = list[i];
+            if (ws.niriId === w.workspace_id) {
+                if (ws.id !== undefined) root.activeWsId = ws.id;
+                if (ws.output) root.focusMon = ws.output;
+                return;
+            }
+        }
     }
 
     function setFocusedWindow(w) {
@@ -99,6 +125,7 @@ Item {
         }
         root.activeWinTitle = w.title || "";
         root.activeTop = { address: String(w.id), title: root.activeWinTitle };
+        syncFocusFromWindow(w);
     }
 
     function applyWindows(list) {
@@ -266,6 +293,8 @@ Item {
                 try {
                     let ev = JSON.parse(line);
                     if (ev.WorkspacesChanged && ev.WorkspacesChanged.workspaces) {
+                        root._probedOutputs = ({});
+                        root.refreshOutputs();
                         root.applyWorkspaces(ev.WorkspacesChanged.workspaces);
                     } else if (ev.WorkspaceActivated) {
                         root.handleWorkspaceActivated(ev.WorkspaceActivated);
