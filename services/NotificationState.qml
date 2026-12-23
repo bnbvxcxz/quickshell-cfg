@@ -264,6 +264,7 @@ Item {
                 Logger.info("Notifications", "Notification server active and receiving events.");
             }
             n.tracked = true;
+            let isReplay = !!n.lastGeneration;
 
             let nid = n.id;
             let app = n.appName || "System";
@@ -343,10 +344,12 @@ Item {
                     root.applyModelProps(root.histModel, 0, patch);
 
                     // Keep any visible toast in sync when grouped into the latest history entry.
-                    for (let i = 0; i < root.toastModel.count; i++) {
-                        if (root.toastModel.get(i).id === oldId) {
-                            root.applyModelProps(root.toastModel, i, patch);
-                            return;
+                    if (!isReplay) {
+                        for (let i = 0; i < root.toastModel.count; i++) {
+                            if (root.toastModel.get(i).id === oldId) {
+                                root.applyModelProps(root.toastModel, i, patch);
+                                return;
+                            }
                         }
                     }
                     return;
@@ -374,9 +377,10 @@ Item {
                 actionsJson: actsJson
             };
 
-            Logger.debug("Notifications", `Received #${nid} from ${app} (actions=${serActs.length}, reply=${hasReply})`);
-            if (!isTrans) root.histModel.insert(0, item);
-            if (!root.panelOpen && !root.dnd) root.toastModel.insert(0, item);
+            Logger.debug("Notifications", `${isReplay ? "Restored" : "Received"} #${nid} from ${app} (actions=${serActs.length}, reply=${hasReply})`);
+            if (!isTrans && !root.hasHistoryId(nid)) root.histModel.insert(0, item);
+            // Never replay restored lastGeneration notifications as fresh popups.
+            if (!isReplay && !root.panelOpen && !root.dnd) root.toastModel.insert(0, item);
         }
     }
 }
