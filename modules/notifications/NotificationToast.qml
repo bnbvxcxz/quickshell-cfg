@@ -71,6 +71,20 @@ PanelWindow {
                 scaleFactor: root.s
                 isToast: true
 
+                property bool entered: false
+                opacity: entered ? 1.0 : 0.0
+                scale: entered ? 1.0 : 0.96
+                transformOrigin: Item.TopRight
+                transform: Translate {
+                    x: toastCard.entered ? 0 : Math.round(24 * root.s)
+                    Behavior on x { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
+                }
+
+                Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
+                Behavior on scale { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
+
+                Component.onCompleted: entered = true
+
                 onCardClicked: {
                     Logger.debug("NotifToast", `Clicked #${modelData.id} (${modelData.appName})`);
                     NotificationState.activateNotification(modelData.id, modelData.appName, modelData.desktopEntry);
