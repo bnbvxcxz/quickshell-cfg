@@ -272,7 +272,7 @@ Item {
             `exec stdbuf -oL cava -p <(cat <<'EOF'
 [general]
 bars = ${root.cavaBarCount}
-framerate = 30
+framerate = 60
 autosens = 1
 sleep_timer = 0
 [input]
@@ -283,6 +283,10 @@ method = raw
 raw_target = /dev/stdout
 data_format = ascii
 ascii_max_range = 100
+[smoothing]
+integral = 45
+noise_reduction = 55
+gravity = 120
 EOF
 ) 2>/dev/null`
         ]

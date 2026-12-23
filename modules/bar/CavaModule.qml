@@ -37,8 +37,6 @@ BarModule {
                     height: Math.max(Math.max(2, Math.round(2 * root.scaleFactor)), Math.round(barSlot.height * ((MediaState.cavaLevels[barSlot.index] || 0) / 100.0)))
                     radius: Math.max(1, Math.round(width / 2))
                     color: Theme.secondary
-
-                    Behavior on height { NumberAnimation { duration: 40; easing.type: Easing.OutQuad } }
                 }
             }
         }
