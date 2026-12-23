@@ -14,7 +14,6 @@ PanelWindow {
     id: root
 
     signal requestClose()
-    signal triggerOpenOnThisScreen()
 
     property var historyModel: null
     property bool isTargetScreen: false
@@ -176,19 +175,6 @@ PanelWindow {
         color: Qt.alpha(Theme.background, Metrics.drawerOpacity)
         border.color: Qt.alpha(Theme.outline_variant, 0.8)
         border.width: 1
-
-        MouseArea {
-            id: autoLeftHoverTrigger
-            enabled: root.screenMode === 2 && !root.isTargetScreen && root.isAnyPanelOpen
-            anchors {
-                top: parent.top
-                left: parent.left
-            }
-            width: Math.round(24 * root.s)
-            height: root.implicitHeight
-            hoverEnabled: true
-            onEntered: root.triggerOpenOnThisScreen()
-        }
 
         Loader {
             id: contentLoader

@@ -13,6 +13,8 @@ import "."
 PanelWindow {
     id: barWindow
 
+    signal pointerEntered(string screenName)
+
     WlrLayershell.layer: WlrLayer.Top
     WlrLayershell.namespace: "quickshell-bar"
 
@@ -59,6 +61,14 @@ PanelWindow {
 
     Item {
         anchors.fill: parent
+
+        HoverHandler {
+            onHoveredChanged: {
+                if (hovered && barWindow.screen && barWindow.screen.name) {
+                    barWindow.pointerEntered(barWindow.screen.name);
+                }
+            }
+        }
 
         RowLayout {
             id: leftBarRow

@@ -16,18 +16,22 @@ import "./modules/osd"
 Scope {
     id: shellRoot
 
-    function resolveTargetScreen(preferred) {
+    function resolveTargetScreen(preferred, fallback) {
         let screens = Quickshell.screens;
         if (!screens || screens.length === 0) return "";
-        if (preferred) {
+        let candidates = [preferred, fallback];
+        for (let c = 0; c < candidates.length; c++) {
+            let name = candidates[c];
+            if (!name) continue;
             for (let i = 0; i < screens.length; i++) {
-                if (screens[i] && screens[i].name === preferred) return preferred;
+                if (screens[i] && screens[i].name === name) return name;
             }
         }
         return (screens[0] && screens[0].name) ? screens[0].name : "";
     }
 
-    property string actScr: resolveTargetScreen("")
+    property string lastPointerScreen: ""
+    property string actScr: resolveTargetScreen("", "")
     property string prevScr: actScr
     property bool panelOpen: false
     property double panelOpenedAt: 0
@@ -59,11 +63,13 @@ Scope {
     }
 
     readonly property string focMon: CompositorAdapter.focusMon
-    readonly property string targetScreen: resolveTargetScreen(focMon)
+    readonly property string targetScreen: resolveTargetScreen(lastPointerScreen, focMon)
 
     onFocMonChanged: {
+        // Explicit compositor focus change supersedes prior pointer hover screen.
+        lastPointerScreen = "";
         if (!panelOpen || focMon === "") return;
-        let resolved = resolveTargetScreen(focMon);
+        let resolved = resolveTargetScreen(focMon, "");
         if (!resolved || resolved === actScr) return;
         prevScr = actScr;
         actScr = resolved;
@@ -74,6 +80,13 @@ Scope {
         delegate: BarWindow {
             required property var modelData
             screen: modelData
+            onPointerEntered: screenName => {
+                shellRoot.lastPointerScreen = screenName;
+                if (shellRoot.panelOpen && screenName !== shellRoot.actScr) {
+                    shellRoot.prevScr = shellRoot.actScr;
+                    shellRoot.actScr = screenName;
+                }
+            }
         }
     }
 
@@ -93,7 +106,16 @@ Scope {
 
             MouseArea {
                 anchors.fill: parent
+                hoverEnabled: true
                 acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+                onEntered: {
+                    if (!modelData || !modelData.name) return;
+                    shellRoot.lastPointerScreen = modelData.name;
+                    if (modelData.name !== shellRoot.actScr) {
+                        shellRoot.prevScr = shellRoot.actScr;
+                        shellRoot.actScr = modelData.name;
+                    }
+                }
                 onClicked: {
                     Logger.debug("Drawer", "Backdrop click -> close");
                     shellRoot.panelOpen = false;
@@ -113,16 +135,6 @@ Scope {
             activeScreenName: shellRoot.actScr
             previousScreenName: shellRoot.prevScr
             onRequestClose: shellRoot.panelOpen = false
-            onTriggerOpenOnThisScreen: {
-                if (modelData && modelData.name) {
-                    let tgt = shellRoot.resolveTargetScreen(modelData.name);
-                    if (tgt) {
-                        shellRoot.prevScr = shellRoot.actScr;
-                        shellRoot.actScr = tgt;
-                    }
-                }
-                shellRoot.panelOpen = true;
-            }
         }
     }
 
@@ -149,7 +161,7 @@ Scope {
         target: "drawer"
         function toggle() { shellRoot.togglePanel(""); }
         function open() {
-            let tgt = shellRoot.resolveTargetScreen(CompositorAdapter.focusMon);
+            let tgt = shellRoot.resolveTargetScreen(shellRoot.lastPointerScreen, CompositorAdapter.focusMon);
             if (!tgt) return;
             shellRoot.prevScr = shellRoot.actScr ? shellRoot.actScr : tgt;
             shellRoot.actScr = tgt;
@@ -218,7 +230,7 @@ Scope {
     }
 
     function togglePanel(targetScreen) {
-        let tgt = resolveTargetScreen(targetScreen || CompositorAdapter.focusMon);
+        let tgt = resolveTargetScreen(targetScreen || lastPointerScreen, CompositorAdapter.focusMon);
         if (!tgt) return;
 
         if (shellRoot.panelOpen) {
