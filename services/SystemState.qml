@@ -94,6 +94,7 @@ Item {
     }
 
     property bool batTestActive: false
+    property bool idleInhibited: false
     property bool batPresent: false
     property int batPct: 100
     property string batStatus: "Discharging"
@@ -262,6 +263,18 @@ Item {
         onExited: (code, status) => {
             if (code !== 0) Logger.warn("System", `check_updates.sh exited with code ${code}`);
         }
+    }
+
+    Process {
+        id: idleInhibitor
+        command: ["systemd-inhibit", "--what=idle", "--who=quickshell", "--why=Bar inhibitor", "sleep", "infinity"]
+    }
+
+    function toggleIdleInhibit() {
+        root.idleInhibited = !root.idleInhibited;
+        // Toggling running = false cleanly stops the child process in Quickshell.
+        idleInhibitor.running = root.idleInhibited;
+        Logger.debug("System", `Idle inhibitor ${root.idleInhibited ? "enabled" : "disabled"}`);
     }
 
     Timer {
