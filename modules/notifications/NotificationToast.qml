@@ -13,10 +13,11 @@ PanelWindow {
     id: root
 
     property var model: NotificationState.toastModel
+    property bool isTargetScreen: true
 
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "quickshell-notif-toast"
-    WlrLayershell.keyboardFocus: NotificationState.hasToastInlineReply ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: (root.isTargetScreen && NotificationState.hasToastInlineReply) ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     WlrLayershell.exclusionMode: ExclusionMode.Ignore
 
     readonly property real s: Metrics.scaleFor(root.screen)
@@ -34,7 +35,7 @@ PanelWindow {
     implicitWidth: Math.round(360 * s)
     implicitHeight: col.implicitHeight
     color: "transparent"
-    visible: rep.count > 0
+    visible: root.isTargetScreen && rep.count > 0
 
     ColumnLayout {
         id: col
@@ -84,11 +85,12 @@ PanelWindow {
                 Timer {
                     id: dismiss
                     interval: toastCard.timeoutMs
-                    running: toastCard.autoDismiss && !toastCard.paused
+                    running: root.isTargetScreen && toastCard.autoDismiss && !toastCard.paused
                     onTriggered: { Logger.debug("NotifToast", `Timeout #${toastCard.modelData.id}`); NotificationState.dismissToast(toastCard.modelData.id); }
                 }
 
                 onPausedChanged: {
+                    if (!root.isTargetScreen) return;
                     Logger.debug("NotifToast", `#${modelData.id} paused=${paused} (hover=${hovered})`);
                     if (!paused && autoDismiss) dismiss.restart();
                 }

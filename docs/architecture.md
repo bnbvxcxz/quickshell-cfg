@@ -32,8 +32,8 @@ State and IPC live in `services/`, tokens and scaling live in `config/`, reusabl
 ## `modules/`
 - `modules/bar/` — `BarWindow.qml` lays out `ClockModule`, `WorkspacesModule`, `IdleModule`, `MprisModule`, `CavaModule`, `WindowTitleModule`, `UpdatesModule`, `SystemTrayModule`, `AudioModule`, `BatteryModule`, `NetworkModule`, `BacklightModule`, and `ControlCenterModule` (`PrivacyModule.qml` is also included as an optional drop-in).
 - `modules/controlcenter/` — `ControlCenterWindow.qml` preloads drawer contents asynchronously and hosts `QuickToggles.qml`, `HardwareSliders.qml`, `MprisCard.qml`, and `NotificationHistory.qml`.
-- `modules/notifications/` — `NotificationToast.qml` renders floating top-right banners with per-card hover pause and swipe-to-dismiss.
-- `modules/osd/` — `OsdWindow.qml` renders the bottom-center volume, brightness, mic, and capslock popup.
+- `modules/notifications/` — `NotificationToast.qml` renders floating top-right banners on the focused `isTargetScreen` monitor with per-card hover pause and swipe-to-dismiss.
+- `modules/osd/` — `OsdWindow.qml` renders the bottom-center volume, brightness, mic, and capslock popup on the focused `isTargetScreen` monitor.
 
 ## `scripts/`
 - `check_updates.sh` — Checks Arch, AUR, and Flatpak updates in parallel with a 30-minute `/tmp` cache.

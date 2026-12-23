@@ -27,6 +27,7 @@ PanelWindow {
     margins.bottom: Metrics.scaled(70, s)
     color: "transparent"
 
+    property bool isTargetScreen: true
     property string type: "volume"
     property string ico: "󰕾"
     property real prg: 0.5
@@ -35,11 +36,23 @@ PanelWindow {
 
     readonly property bool hasFill: !isMute && prg > 0.0
 
-    visible: box.opacity > 0.0
+    visible: root.isTargetScreen && box.opacity > 0.0
+
+    onIsTargetScreenChanged: {
+        if (!isTargetScreen) {
+            root.act = false;
+            hide.stop();
+        }
+    }
 
     Connections {
         target: HardwareState
         function onOsdTriggered(t, val, i, m) {
+            if (!root.isTargetScreen) {
+                root.act = false;
+                hide.stop();
+                return;
+            }
             root.type = t;
             root.ico = i;
             root.prg = val;
