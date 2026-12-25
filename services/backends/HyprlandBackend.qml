@@ -92,18 +92,24 @@ Item {
         runHyprctl("focuswindow", regex);
     }
 
-    function resolveMode(n) {
-        if (!n) return 0;
+    readonly property var monitorLayouts: {
+        let res = [];
         let mons = root.monitors;
-        if (!mons || mons.length === 0) return 0;
-
+        if (!mons) return res;
         for (let i = 0; i < mons.length; i++) {
             let m = mons[i];
-            if (!m || m.name !== n) continue;
-            if (m.x < 0) return 2;
-            if (m.x > 0) return 1;
-            return 0;
+            if (!m || !m.name) continue;
+            res.push({
+                name: m.name,
+                x: Number(m.x || 0),
+                y: Number(m.y || 0),
+                width: Number(m.width || 1920),
+                height: Number(m.height || 1080),
+                isPrimary: false
+            });
         }
-        return 0;
+        return res;
     }
+
+    function ensureOutput(name) {}
 }

@@ -47,7 +47,7 @@ PanelWindow {
 
     Component.onCompleted: appeared = true
 
-    readonly property bool isPrimaryScreen: barWindow.screen ? (barWindow.screen.x === 0 && barWindow.screen.y === 0) : true
+    readonly property bool isPrimaryScreen: CompositorAdapter.screenPlacement(barWindow.screen ? barWindow.screen.name : "").isPrimary
     readonly property color activeWsBg: isPrimaryScreen ? Theme.secondary : Theme.tertiary
     readonly property color activeWsFg: isPrimaryScreen ? Theme.on_secondary : Theme.on_tertiary
     readonly property color inactiveWsFg: isPrimaryScreen ? Theme.secondary : Theme.tertiary

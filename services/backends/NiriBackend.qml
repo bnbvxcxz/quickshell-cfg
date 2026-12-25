@@ -89,19 +89,29 @@ Item {
         initOutputs.running = true;
     }
 
-    function resolveMode(name) {
-        if (!name) return 0;
-        if (!outputs[name]) {
-            if (!_probedOutputs[name]) {
-                _probedOutputs[name] = true;
-                refreshOutputs();
-            }
-            return 0;
+    readonly property var monitorLayouts: {
+        let res = [];
+        let keys = Object.keys(outputs || {});
+        for (let i = 0; i < keys.length; i++) {
+            let k = keys[i];
+            let o = outputs[k];
+            if (!o || !o.logical) continue;
+            res.push({
+                name: o.name || k,
+                x: Number(o.logical.x || 0),
+                y: Number(o.logical.y || 0),
+                width: Number(o.logical.width || 1920),
+                height: Number(o.logical.height || 1080),
+                isPrimary: !!o.is_primary
+            });
         }
-        let x = outputs[name].logical ? outputs[name].logical.x : 0;
-        if (x < 0) return 2;
-        if (x > 0) return 1;
-        return 0;
+        return res;
+    }
+
+    function ensureOutput(name) {
+        if (!name || outputs[name] || _probedOutputs[name]) return;
+        _probedOutputs[name] = true;
+        refreshOutputs();
     }
 
     function syncFocusFromWindow(w) {

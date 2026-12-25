@@ -31,9 +31,10 @@ PanelWindow {
     // Clamp drawer height so it never clips off the bottom on shorter or high-DPI screens.
     readonly property real drawerHeight: Math.min(Metrics.scaled(Metrics.baseDrawerHeight, s), screenH - topMargin - baseMargin)
 
-    readonly property int screenMode: CompositorAdapter.resolveMode(root.screen ? root.screen.name : "")
-    readonly property int activeScreenMode: CompositorAdapter.resolveMode(activeScreenName)
-    readonly property int prevScreenMode: CompositorAdapter.resolveMode(previousScreenName)
+    readonly property var placement: CompositorAdapter.screenPlacement(root.screen ? root.screen.name : "")
+    readonly property var activePlacement: CompositorAdapter.screenPlacement(activeScreenName)
+    readonly property var prevPlacement: CompositorAdapter.screenPlacement(previousScreenName)
+    readonly property bool anchorRight: placement.anchorEdge === "right"
 
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "quickshell-control-center"
@@ -42,7 +43,7 @@ PanelWindow {
     WlrLayershell.exclusionMode: ExclusionMode.Ignore
     // Leave the top bar strip and overshoot padding unmasked so bar/backdrop clicks pass through.
     mask: Region {
-        x: root.screenMode === 0 ? root.overshootPad : 0
+        x: root.anchorRight ? root.overshootPad : 0
         y: root.topMargin
         width: root.drawerWidth + root.baseMargin
         height: root.drawerHeight
@@ -57,8 +58,8 @@ PanelWindow {
 
     anchors {
         top: true
-        left: root.screenMode !== 0
-        right: root.screenMode === 0
+        left: !root.anchorRight
+        right: root.anchorRight
     }
 
     // Extend window to the screen edge plus overshootPad so spring animations never clip.
@@ -76,8 +77,8 @@ PanelWindow {
         mode: root.isTargetScreen ? "instant" : "exit"
     }
 
-    readonly property real openX: root.screenMode === 0 ? root.overshootPad : root.baseMargin
-    readonly property real closedX: root.screenMode === 0 ? root.implicitWidth : (-root.drawerWidth - root.baseMargin)
+    readonly property real openX: root.anchorRight ? root.overshootPad : root.baseMargin
+    readonly property real closedX: root.anchorRight ? root.implicitWidth : (-root.drawerWidth - root.baseMargin)
 
     SpringAnimation {
         id: animDrop
@@ -89,7 +90,7 @@ PanelWindow {
         mass: 1.0
         epsilon: 0.5
         onFinished: {
-            if (root.isTargetScreen) Logger.debug("ControlCenter", `${root.screen ? root.screen.name : "?"} settled open (drop, mode=${screenMode})`);
+            if (root.isTargetScreen) Logger.debug("ControlCenter", `${root.screen ? root.screen.name : "?"} settled open (drop, edge=${placement.anchorEdge})`);
         }
     }
 
@@ -105,7 +106,7 @@ PanelWindow {
         onFinished: {
             if (!root.isTargetScreen) {
                 root.visible = false;
-                Logger.debug("ControlCenter", `${root.screen ? root.screen.name : "?"} settled closed (jump, mode=${screenMode})`);
+                Logger.debug("ControlCenter", `${root.screen ? root.screen.name : "?"} settled closed (jump, edge=${placement.anchorEdge})`);
             }
         }
     }
@@ -120,7 +121,7 @@ PanelWindow {
         mass: 1.0
         epsilon: 0.5
         onFinished: {
-            if (root.isTargetScreen) Logger.debug("ControlCenter", `${root.screen ? root.screen.name : "?"} settled open (slide, mode=${screenMode})`);
+            if (root.isTargetScreen) Logger.debug("ControlCenter", `${root.screen ? root.screen.name : "?"} settled open (slide, edge=${placement.anchorEdge})`);
         }
     }
 
@@ -136,7 +137,7 @@ PanelWindow {
         onFinished: {
             if (!root.isTargetScreen) {
                 root.visible = false;
-                Logger.debug("ControlCenter", `${root.screen ? root.screen.name : "?"} settled closed (slide, mode=${screenMode})`);
+                Logger.debug("ControlCenter", `${root.screen ? root.screen.name : "?"} settled closed (slide, edge=${placement.anchorEdge})`);
             }
         }
     }
@@ -150,14 +151,19 @@ PanelWindow {
 
     onIsTargetScreenChanged: {
         if (!root.screen) return;
-        Logger.debug("ControlCenter", `${root.screen.name} target=${isTargetScreen} mode=${screenMode}`);
+        let myName = root.screen.name || "";
+        let transDir = CompositorAdapter.transitionDirection(previousScreenName, activeScreenName);
+        Logger.debug("ControlCenter", `${myName} target=${isTargetScreen} edge=${placement.anchorEdge} dir=${transDir}`);
         stopAllAnimations();
 
         if (!isTargetScreen) {
             isExpandedMode = false;
             if (!root.visible) return;
 
-            if (screenMode === 2 || (screenMode === 0 && isAnyPanelOpen && activeScreenMode === 2)) {
+            let shouldJump = (placement.anchorEdge === "top")
+                || (placement.isPrimary && isAnyPanelOpen && activePlacement.anchorEdge === "top");
+
+            if (shouldJump) {
                 panelBox.x = root.openX;
                 return animJump.start();
             }
@@ -167,7 +173,8 @@ PanelWindow {
         }
 
         let wasVisible = root.visible;
-        let useDrop = (screenMode === 2) || (screenMode === 0 && previousScreenName !== "" && previousScreenName !== (root.screen ? root.screen.name : "") && prevScreenMode === 2);
+        let useDrop = (placement.anchorEdge === "top")
+            || (previousScreenName !== "" && previousScreenName !== myName && (prevPlacement.anchorEdge === "top" || transDir === "up"));
 
         if (useDrop) {
             panelBox.x = root.openX;
@@ -188,7 +195,7 @@ PanelWindow {
         width: root.drawerWidth
         height: root.drawerHeight
         x: root.closedX
-        y: root.screenMode === 2 ? (-root.drawerHeight - root.topMargin) : root.topMargin
+        y: root.placement.anchorEdge === "top" ? (-root.drawerHeight - root.topMargin) : root.topMargin
         radius: Metrics.cornerRadius
         color: Qt.alpha(Theme.background, Metrics.drawerOpacity)
         border.color: Qt.alpha(Theme.outline_variant, 0.8)
