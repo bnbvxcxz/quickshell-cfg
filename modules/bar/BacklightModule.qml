@@ -2,6 +2,7 @@
 // Displays current display backlight level and adjusts on mouse scroll with OSD feedback.
 
 import QtQuick
+import QtQuick.Layouts
 import "../../config"
 import "../../services"
 import "../../components"
@@ -11,6 +12,8 @@ BarModule {
 
     clickable: false
     wheelEnabled: true
+    visible: HardwareState.briFile.length > 0
+    Layout.preferredWidth: visible ? -1 : 0
 
     onWheelMoved: steps => { Logger.debug("Backlight", `Wheel step=${steps}`); HardwareState.adjustBrightness(steps, true); }
 
