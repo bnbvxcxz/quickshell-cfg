@@ -234,14 +234,18 @@ Item {
             return;
         }
 
-        let rLen = 0;
-        if (activePlayer.metadata && activePlayer.metadata["mpris:length"]) rLen = activePlayer.metadata["mpris:length"];
-        else if (activePlayer.length) rLen = activePlayer.length;
+        let lenSec = 0;
+        if (activePlayer.metadata && activePlayer.metadata["mpris:length"] !== undefined && activePlayer.metadata["mpris:length"] !== null) {
+            let metaLen = Number(activePlayer.metadata["mpris:length"]);
+            if (isFinite(metaLen) && metaLen > 0) lenSec = Math.floor(metaLen / 1000000);
+        } else if (activePlayer.length) {
+            let propLen = Number(activePlayer.length);
+            if (isFinite(propLen) && propLen > 0) lenSec = Math.floor(propLen);
+        }
+        trackLen = lenSec;
 
-        trackLen = rLen > 100000 ? Math.floor(rLen / 1000000) : Math.floor(rLen);
-
-        let rPos = activePlayer.position || 0;
-        let sec = rPos > 100000 ? Math.floor(rPos / 1000000) : Math.floor(rPos);
+        let rPos = Number(activePlayer.position || 0);
+        let sec = isFinite(rPos) ? Math.floor(rPos) : 0;
         trackPos = (sec > 0 && (trackLen === 0 || sec <= trackLen)) ? sec : 0;
     }
 

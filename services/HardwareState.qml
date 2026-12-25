@@ -27,12 +27,14 @@ Item {
     signal osdTriggered(string type, real value, string icon, bool muted)
 
 
-    readonly property string volumeIcon: {
-        if (root.isMuted || root.volume <= 0.0) return "󰖁";
-        if (root.volume < 0.34) return "󰕿";
-        if (root.volume < 0.67) return "󰖀";
+    function iconForVolume(val, muted) {
+        if (muted || val <= 0.0) return "󰖁";
+        if (val < 0.34) return "󰕿";
+        if (val < 0.67) return "󰖀";
         return "󰕾";
     }
+
+    readonly property string volumeIcon: iconForVolume(root.volume, root.isMuted)
 
     readonly property string brightnessIcon: {
         if (root.brightness < 0.34) return "󰃞";
@@ -95,10 +97,11 @@ Item {
     function setVolumePercent(val, show = true) {
         if (!sink || !sink.audio) return;
         let clamped = Math.max(0.0, Math.min(1.0, val));
+        let nextMuted = (sink.audio.muted && clamped > 0.0) ? false : !!sink.audio.muted;
         sink.audio.volume = clamped;
-        if (sink.audio.muted && clamped > 0.0) sink.audio.muted = false;
+        if (sink.audio.muted !== nextMuted) sink.audio.muted = nextMuted;
         Logger.debug("Hardware", `Volume -> ${Math.round(clamped * 100)}%`);
-        if (show) root.osdTriggered("volume", clamped, root.volumeIcon, false);
+        if (show) root.osdTriggered("volume", clamped, iconForVolume(clamped, nextMuted), nextMuted);
     }
 
     function adjustVolume(delta, show = true) {
@@ -116,17 +119,19 @@ Item {
         }
 
         let next = cur / 100.0;
+        let nextMuted = (sink.audio.muted && cur > 0) ? false : !!sink.audio.muted;
         sink.audio.volume = next;
-        if (sink.audio.muted && cur > 0) sink.audio.muted = false;
+        if (sink.audio.muted !== nextMuted) sink.audio.muted = nextMuted;
         Logger.debug("Hardware", `Volume step=${delta} -> ${cur}%`);
-        if (show) root.osdTriggered("volume", next, root.volumeIcon, sink.audio.muted);
+        if (show) root.osdTriggered("volume", next, iconForVolume(next, nextMuted), nextMuted);
     }
 
     function toggleMute(show = true) {
         if (!sink || !sink.audio) return;
-        sink.audio.muted = !sink.audio.muted;
-        Logger.debug("Hardware", `Volume muted=${sink.audio.muted}`);
-        if (show) root.osdTriggered("volume", root.volume, root.volumeIcon, sink.audio.muted);
+        let nextMuted = !sink.audio.muted;
+        sink.audio.muted = nextMuted;
+        Logger.debug("Hardware", `Volume muted=${nextMuted}`);
+        if (show) root.osdTriggered("volume", root.volume, iconForVolume(root.volume, nextMuted), nextMuted);
     }
 
     function setBrightnessPercent(val, show = true) {
