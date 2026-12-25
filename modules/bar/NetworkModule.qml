@@ -1,5 +1,5 @@
 // Status bar network indicator (Ethernet or Wi-Fi).
-// Displays active connection glyph and SSID/interface, opening nmtui on click.
+// Displays health-aware glyph and connection name, launching nmtui or impala/iwctl on click.
 
 import QtQuick
 import "../../config"
@@ -9,15 +9,39 @@ import "../../components"
 BarModule {
     id: root
 
-    onClicked: { Logger.debug("Network", `Click -> open ${Commands.netManager}`); HardwareState.runCmd([Commands.terminal, "--class", "quickshell_nmtui", "-e", Commands.netManager]); }
+    readonly property color statusColor: {
+        if (NetworkState.state === "limited") return Theme.error;
+        if (NetworkState.state === "disconnected") return Theme.on_surface_variant;
+        if (NetworkState.state === "connecting") return Theme.tertiary;
+        return Theme.primary;
+    }
+
+    onClicked: {
+        if (NetworkState.backend === "iwd") {
+            Logger.debug("Network", `Click -> open ${Commands.iwdManager}/${Commands.iwdFallback}`);
+            HardwareState.runCmd([
+                Commands.terminal, "--class", "quickshell_nmtui", "-e",
+                "sh", "-c", `command -v ${Commands.iwdManager} >/dev/null 2>&1 && exec ${Commands.iwdManager}; exec ${Commands.iwdFallback}`
+            ]);
+            return;
+        }
+        Logger.debug("Network", `Click -> open ${Commands.netManager}`);
+        HardwareState.runCmd([Commands.terminal, "--class", "quickshell_nmtui", "-e", Commands.netManager]);
+    }
 
     BarModule.Icon {
-        text: SystemState.netIcon
+        text: NetworkState.netIcon
+        color: root.statusColor
         scaleFactor: root.scaleFactor
+
+        Behavior on color { ColorAnimation { duration: 150 } }
     }
 
     BarModule.Label {
-        text: SystemState.netName
+        text: NetworkState.netName
+        color: root.statusColor
         scaleFactor: root.scaleFactor
+
+        Behavior on color { ColorAnimation { duration: 150 } }
     }
 }
