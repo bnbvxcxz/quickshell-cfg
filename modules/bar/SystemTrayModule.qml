@@ -81,23 +81,38 @@ BarModule {
         color: "transparent"
 
         onVisibleChanged: {
-            if (!visible) {
-                root.menuOpen = false;
-                root.menuStack = [];
-                root.menuClosedAt = Date.now();
+            if (visible) {
+                menuEnterAnim.restart();
+                return;
             }
+            menuEnterAnim.stop();
+            menuCard.opacity = 0;
+            menuCard.scale = 0.96;
+            root.menuOpen = false;
+            root.menuStack = [];
+            root.menuClosedAt = Date.now();
         }
 
         readonly property real s: root.scaleFactor
         implicitWidth: Math.max(Math.round(160 * s), Math.min(Math.round(280 * s), menuCol.implicitWidth + Math.round(12 * s)))
         implicitHeight: menuCol.implicitHeight + Math.round(10 * s)
 
+        ParallelAnimation {
+            id: menuEnterAnim
+            NumberAnimation { target: menuCard; property: "opacity"; from: 0.0; to: 1.0; duration: 110; easing.type: Easing.OutCubic }
+            NumberAnimation { target: menuCard; property: "scale"; from: 0.96; to: 1.0; duration: 110; easing.type: Easing.OutCubic }
+        }
+
         Rectangle {
+            id: menuCard
             anchors.fill: parent
             radius: Metrics.cornerRadius
             color: Qt.alpha(Theme.surface, Metrics.toastOpacity)
             border.color: Qt.alpha(Theme.outline_variant, Metrics.subtleOutlineOpacity)
             border.width: 1
+            opacity: 0.0
+            scale: 0.96
+            transformOrigin: Item.TopLeft
 
             ColumnLayout {
                 id: menuCol
