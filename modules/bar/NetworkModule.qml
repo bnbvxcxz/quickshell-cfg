@@ -19,14 +19,13 @@ BarModule {
     onClicked: {
         if (NetworkState.backend === "iwd") {
             Logger.debug("Network", `Click -> open ${Commands.iwdManager}/${Commands.iwdFallback}`);
-            HardwareState.runCmd([
-                Commands.terminal, "--class", "quickshell_nmtui", "-e",
+            HardwareState.runCmd(Commands.terminalArgs("quickshell_nmtui", [
                 "sh", "-c", `command -v ${Commands.iwdManager} >/dev/null 2>&1 && exec ${Commands.iwdManager}; exec ${Commands.iwdFallback}`
-            ]);
+            ]));
             return;
         }
         Logger.debug("Network", `Click -> open ${Commands.netManager}`);
-        HardwareState.runCmd([Commands.terminal, "--class", "quickshell_nmtui", "-e", Commands.netManager]);
+        HardwareState.runCmd(Commands.terminalArgs("quickshell_nmtui", [Commands.netManager]));
     }
 
     BarModule.Icon {

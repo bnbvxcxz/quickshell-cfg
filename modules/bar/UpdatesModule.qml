@@ -44,7 +44,10 @@ BarModule {
     Layout.preferredWidth: visible ? -1 : 0
     hoverEnabled: true
 
-    onClicked: { Logger.debug("Updates", `Click -> launch updater (${SystemState.updCount} pending)`); HardwareState.runCmd(`nohup setsid ${Commands.terminal} --class quickshell_update -e "${Commands.updateScript}" >/dev/null 2>&1 &`); }
+    onClicked: {
+        Logger.debug("Updates", `Click -> launch updater (${SystemState.updCount} pending)`);
+        HardwareState.runCmd(["sh", "-c", 'nohup setsid "$@" >/dev/null 2>&1 &', "sh"].concat(Commands.terminalArgs("quickshell_update", [Commands.updateScript])));
+    }
 
     BarModule.Icon {
         text: "󰏔"
