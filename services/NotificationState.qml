@@ -321,7 +321,6 @@ Item {
                     let origSummary = first.summary;
                     let origAppName = first.appName;
                     let origDesktopEntry = first.desktopEntry;
-                    let origUrgency = first.urgency;
                     if (oldId !== nid) {
                         delete root.notifMap[oldId];
                         delete root.actionMap[oldId];
@@ -343,6 +342,7 @@ Item {
                         repeatCount: c,
                         body: body,
                         timestamp: ts,
+                        urgency: urgStr,
                         appIcon: appIco,
                         image: img,
                         hasInlineReply: hasReply,
@@ -374,7 +374,7 @@ Item {
                                 appIcon: appIco,
                                 image: img,
                                 timestamp: ts,
-                                urgency: origUrgency,
+                                urgency: urgStr,
                                 repeatCount: c,
                                 hasInlineReply: hasReply,
                                 inlineReplyPlaceholder: replyHint,
