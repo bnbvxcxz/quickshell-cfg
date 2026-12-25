@@ -34,8 +34,11 @@ PanelWindow {
 
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "quickshell-control-center"
-    WlrLayershell.keyboardFocus: root.isTargetScreen ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+    // Exclusive grabs keyboard focus immediately on open so Escape works without clicking inside first.
+    WlrLayershell.keyboardFocus: root.isTargetScreen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     WlrLayershell.exclusionMode: ExclusionMode.Ignore
+    // Restrict pointer input to panelBox so the transparent topMargin strip never eats bar clicks.
+    mask: Region { item: panelBox }
 
     Shortcut {
         sequence: "Escape"
