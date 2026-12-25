@@ -35,7 +35,8 @@ Rectangle {
     }
 
     readonly property real artRatio: {
-        if (probe.implicitWidth > 0 && probe.implicitHeight > 0) {
+        // Guard against reading transient dimensions before the probe image finishes decoding.
+        if (probe.status === Image.Ready && probe.implicitWidth > 0 && probe.implicitHeight > 0) {
             return probe.implicitWidth / probe.implicitHeight;
         }
         return 1.0;
@@ -47,7 +48,7 @@ Rectangle {
     readonly property int targetHeight: {
         if (!MediaState.hasMedia) return 0;
         if (isScrolledCompact) return Math.round(34 * scaleFactor);
-        let baseH = useTopMode ? Math.round(198 * scaleFactor) : Math.round(92 * scaleFactor);
+        let baseH = useTopMode ? Math.round(topView.bannerH + 108 * scaleFactor) : Math.round(92 * scaleFactor);
         return baseH + switcherH;
     }
 
@@ -134,6 +135,7 @@ Rectangle {
         }
 
         MprisTopView {
+            id: topView
             visible: MediaState.hasMedia && !deckRoot.isScrolledCompact && deckRoot.useTopMode
             scaleFactor: deckRoot.scaleFactor
             artRatio: deckRoot.artRatio

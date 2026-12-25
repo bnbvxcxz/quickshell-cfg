@@ -14,7 +14,15 @@ ColumnLayout {
     property real artRatio: 1.77
     signal toggleMode()
 
-    readonly property real bannerH: Math.round(90 * scaleFactor)
+    readonly property bool isWide: artRatio > 1.25
+    // root fills parent with margins already applied, so root.width is the card's inner width.
+    readonly property real availW: Math.max(Math.round(120 * scaleFactor), Math.round(root.width))
+    readonly property real bannerH: isWide
+        ? Math.max(Math.round(96 * scaleFactor), Math.min(Math.round(150 * scaleFactor), Math.round(availW / artRatio)))
+        : Math.round(152 * scaleFactor)
+    readonly property real bannerW: isWide
+        ? availW
+        : Math.max(Math.round(90 * scaleFactor), Math.min(availW, Math.round(bannerH * artRatio)))
 
     anchors.fill: parent
     anchors.margins: Math.round(8 * scaleFactor)
@@ -23,7 +31,7 @@ ColumnLayout {
     Item {
         Layout.alignment: Qt.AlignHCenter
         Layout.preferredHeight: root.bannerH
-        Layout.preferredWidth: Math.max(Math.round(90 * root.scaleFactor), Math.min(Math.round(280 * root.scaleFactor), root.bannerH * root.artRatio))
+        Layout.preferredWidth: root.bannerW
 
         Rectangle {
             anchors.fill: parent
