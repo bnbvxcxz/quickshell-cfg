@@ -213,10 +213,10 @@ Scope {
     IpcHandler {
         target: "test"
         function battery(pct: string, status: string) { SystemState.simulateBattery(pct, status); }
-        function wifi(ssid: string, signal: string) { SystemState.simulateWifi(ssid, signal); }
-        function ethernet(ip: string) { SystemState.simulateEthernet(ip); }
+        function wifi(ssid: string, signal: string) { NetworkState.simulateWifi(ssid, signal); }
+        function ethernet(ip: string) { NetworkState.simulateEthernet(ip); }
         function updates(arch: string, aur: string, flatpak: string) { SystemState.simulateUpdates(arch, aur, flatpak); }
-        function reset() { SystemState.resetSimulation(); }
+        function reset() { SystemState.resetSimulation(); NetworkState.resetSimulation(); }
     }
 
     IpcHandler {

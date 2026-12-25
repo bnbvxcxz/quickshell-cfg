@@ -3,5 +3,6 @@ singleton Logger 1.0 Logger.qml
 singleton CompositorAdapter 1.0 CompositorAdapter.qml
 singleton HardwareState 1.0 HardwareState.qml
 singleton MediaState 1.0 MediaState.qml
+singleton NetworkState 1.0 NetworkState.qml
 singleton NotificationState 1.0 NotificationState.qml
 singleton SystemState 1.0 SystemState.qml

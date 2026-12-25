@@ -1,11 +1,10 @@
 // System environment state monitor.
-// Uses native UPower (battery) and Quickshell.Networking (Wi-Fi/Ethernet), plus check_updates.sh.
+// Uses native UPower (battery) and check_updates.sh; network state is delegated to NetworkState.
 
 pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import Quickshell.Networking
 import Quickshell.Services.UPower
 import "../config"
 import "."
@@ -20,17 +19,11 @@ Item {
     }
 
     function simulateWifi(ssid, signal) {
-        netTestActive = true;
-        Logger.debug("System", `Simulate wifi ssid=${ssid} signal=${signal}`);
-        setWifiState(ssid, parseInt(signal) || 0);
+        NetworkState.simulateWifi(ssid, signal);
     }
 
     function simulateEthernet(ip) {
-        netTestActive = true;
-        netIcon = "󰈀";
-        netName = ip || "10.0.0.2/24";
-        netTxt = `󰈀   ${netName}`;
-        Logger.debug("System", `Simulate ethernet ip=${netName}`);
+        NetworkState.simulateEthernet(ip);
     }
 
     function simulateUpdates(arch, aur, flatpak) {
@@ -45,10 +38,9 @@ Item {
 
     function resetSimulation() {
         batTestActive = false;
-        netTestActive = false;
         Logger.debug("System", "Reset simulation to live state");
         syncUPower();
-        syncNetwork();
+        NetworkState.resetSimulation();
         refreshUpdates();
     }
 
@@ -102,10 +94,10 @@ Item {
     property string batCap: "100%"
     readonly property bool isBatCharging: batStatus === "Charging" || batStatus === "Full"
 
-    property bool netTestActive: false
-    property string netIcon: "󰤭"
-    property string netName: "disconnected"
-    property string netTxt: "󰤭   disconnected"
+    readonly property bool netTestActive: NetworkState.netTestActive
+    readonly property string netIcon: NetworkState.netIcon
+    readonly property string netName: NetworkState.netName
+    readonly property string netTxt: NetworkState.netTxt
 
     readonly property var batDev: UPower.displayDevice
 
@@ -132,64 +124,8 @@ Item {
         function onIsPresentChanged() { root.syncUPower() }
     }
 
-    function syncNetwork() {
-        if (root.netTestActive) return;
-        let devs = (Networking.devices && Networking.devices.values) ? Networking.devices.values : [];
-
-        // Prefer active wired link if connected, otherwise active Wi-Fi network.
-        for (let i = 0; i < devs.length; i++) {
-            let d = devs[i];
-            if (d && d.type === DeviceType.Wired && d.connected) {
-                let nextName = d.name || "Ethernet";
-                if (root.netName !== nextName || root.netIcon !== "󰈀") {
-                    Logger.debug("System", `Network -> wired (${nextName})`);
-                }
-                root.netIcon = "󰈀";
-                root.netName = nextName;
-                root.netTxt = `󰈀   ${root.netName}`;
-                return;
-            }
-        }
-
-        for (let i = 0; i < devs.length; i++) {
-            let d = devs[i];
-            if (!d || d.type !== DeviceType.Wifi || !d.connected) continue;
-            let nets = (d.networks && d.networks.values) ? d.networks.values : [];
-            for (let j = 0; j < nets.length; j++) {
-                let n = nets[j];
-                if (n && n.connected) {
-                    let sig = n.signalStrength <= 1.0 ? Math.round(n.signalStrength * 100) : Math.round(n.signalStrength);
-                    setWifiState(n.name || "wifi", sig);
-                    return;
-                }
-            }
-            setWifiState(d.name || "wifi", 80);
-            return;
-        }
-
-        setWifiState("disconnected", 0);
-    }
-
-    Connections {
-        target: Networking.devices || null
-        function onValuesChanged() { root.syncNetwork() }
-    }
-
-    Repeater {
-        model: Networking.devices ? Networking.devices.values : []
-        Item {
-            required property var modelData
-            Connections {
-                target: modelData || null
-                function onConnectedChanged() { root.syncNetwork() }
-            }
-            Component.onCompleted: root.syncNetwork()
-        }
-    }
-
     Component.onCompleted: {
         syncUPower();
-        syncNetwork();
     }
 
     function setBatteryState(cap, stat) {
@@ -210,29 +146,6 @@ Item {
 
         let icons = ["󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"];
         root.batIco = icons[Math.min(9, Math.floor(clamped / 10))];
-    }
-
-    function setWifiState(ssid, sig) {
-        let clean = String(ssid || "").trim();
-        if (!clean || clean === "disconnected" || sig <= 0) {
-            if (root.netName !== "disconnected") Logger.debug("System", "Network -> disconnected");
-            root.netIcon = "󰤭";
-            root.netName = "disconnected";
-            root.netTxt = "󰤭   disconnected";
-            return;
-        }
-
-        let ico = "󰤟";
-        if (sig >= 75) ico = "󰤨";
-        else if (sig >= 50) ico = "󰤥";
-        else if (sig >= 25) ico = "󰤢";
-
-        if (root.netName !== clean || root.netIcon !== ico) {
-            Logger.debug("System", `Network -> wifi (${clean}, ${sig}%)`);
-        }
-        root.netIcon = ico;
-        root.netName = clean;
-        root.netTxt = `${ico}   ${clean}`;
     }
 
     function refreshUpdates() {
