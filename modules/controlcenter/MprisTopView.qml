@@ -104,6 +104,7 @@ ColumnLayout {
 
         IconButton {
             text: "󰒮"
+            opacity: MediaState.canGoPrevious ? 1.0 : 0.4
             pixelSize: Math.round(18 * root.scaleFactor)
             onClicked: MediaState.previous()
         }
@@ -117,6 +118,7 @@ ColumnLayout {
 
         IconButton {
             text: "󰒭"
+            opacity: MediaState.canGoNext ? 1.0 : 0.4
             pixelSize: Math.round(18 * root.scaleFactor)
             onClicked: MediaState.next()
         }

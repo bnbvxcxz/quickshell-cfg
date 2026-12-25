@@ -97,6 +97,7 @@ RowLayout {
 
         IconButton {
             text: "󰒮"
+            opacity: MediaState.canGoPrevious ? 1.0 : 0.4
             pixelSize: Math.round(17 * root.scaleFactor)
             onClicked: MediaState.previous()
         }
@@ -110,6 +111,7 @@ RowLayout {
 
         IconButton {
             text: "󰒭"
+            opacity: MediaState.canGoNext ? 1.0 : 0.4
             pixelSize: Math.round(17 * root.scaleFactor)
             onClicked: MediaState.next()
         }

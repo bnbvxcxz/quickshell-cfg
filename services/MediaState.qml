@@ -134,6 +134,9 @@ Item {
 
     readonly property bool hasMedia: activePlayer !== null
     readonly property bool isPlaying: activePlayer !== null && activePlayer.playbackState === MprisPlaybackState.Playing
+    readonly property bool canGoPrevious: !!(activePlayer && activePlayer.canGoPrevious)
+    readonly property bool canGoNext: !!(activePlayer && activePlayer.canGoNext)
+    readonly property bool canSeek: !!(activePlayer && activePlayer.canSeek && activePlayer.positionSupported)
     readonly property bool canShuffle: !!(activePlayer && activePlayer.shuffleSupported)
     readonly property bool canLoop: !!(activePlayer && activePlayer.loopSupported)
     readonly property bool isShuffled: !!(activePlayer && activePlayer.shuffle)
@@ -146,10 +149,10 @@ Item {
     }
 
     function formatArtist(raw) {
-        let str = String(raw || "").trim();
+        let str = String(raw || "").replace(/\s+/g, " ").trim();
         if (str.length === 0) return "Media";
         if (str.toLowerCase() === "spotify") return "Spotify";
-        return str.replace(/\b\w/g, c => c.toUpperCase());
+        return str;
     }
 
     readonly property string rawTitle: activePlayer ? String(activePlayer.trackTitle || "") : ""
@@ -202,6 +205,14 @@ Item {
         activePlayer.previous();
     }
 
+    function seekTo(seconds) {
+        if (!canSeek || !activePlayer) return;
+        let target = Math.max(0, trackLen > 0 ? Math.min(trackLen, seconds) : seconds);
+        activePlayer.position = target;
+        trackPos = Math.floor(target);
+        Logger.debug("Media", `Seek -> ${trackPos}s`);
+    }
+
     function toggleShuffle() {
         if (!activePlayer || !activePlayer.canControl || !canShuffle) return;
         activePlayer.shuffle = !activePlayer.shuffle;
@@ -244,12 +255,18 @@ Item {
 
     Timer {
         id: posTimer
+        property int tickCount: 0
         interval: 1000
         running: root.isPlaying
         repeat: true
         onTriggered: {
-            if (root.trackLen > 0 && root.trackPos < root.trackLen) return root.trackPos += 1;
-            root.syncTimers();
+            // Periodically re-sync with the player to catch external seeks without positionChanged signals.
+            tickCount = (tickCount + 1) % 5;
+            if (tickCount === 0 || root.trackLen <= 0 || root.trackPos >= root.trackLen) {
+                root.syncTimers();
+                return;
+            }
+            root.trackPos += 1;
         }
     }
 
