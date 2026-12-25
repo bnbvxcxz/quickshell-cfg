@@ -13,5 +13,5 @@
 - Keep local variable names short (`buf`, `idx`, `norm`, `nid`).
 - Return early on edge cases instead of nesting `if/else` blocks.
 - Keep state and IPC in `services/`, config/tokens in `config/`, reusable UI parts in `components/`, and actual surfaces in `modules/`. Swapping or restyling a bar module shouldn't require touching `services/`.
-- **Theming goes through `config/`**: `Theme.qml` is reserved for Matugen's color palette. All layout, gap, corner, border, and opacity tokens (`moduleRadius`, `baseModuleGapX`, `baseModuleGapY`, `cornerRadius`, `*Opacity`) belong in `Metrics.qml` so wallpaper reloads never wipe out layout tweaks.
+- **Theming goes through `config/`**: `Theme.qml` reads Matugen's color palette from `config/colors.json`. All layout, gap, corner, border, and opacity tokens (`moduleRadius`, `baseModuleGapX`, `baseModuleGapY`, `cornerRadius`, `*Opacity`) belong in `Metrics.qml` so wallpaper reloads never wipe out layout tweaks.
 - **Per-monitor scaling**: Derive pixel sizes with `Metrics.scaleFor(screen)` and `Metrics.scaled()` instead of hardcoding monitor names or pixel dimensions.

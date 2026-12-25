@@ -230,7 +230,8 @@ Scope {
 
     IpcHandler {
         target: "theme"
-        function reload() { Logger.info("Theme", "Reloading Quickshell"); Quickshell.reload(""); }
+        function reload() { Logger.info("Theme", "Reloading theme colors"); Theme.reload(); }
+        function hardReload() { Logger.info("Theme", "Hard-reloading Quickshell"); Quickshell.reload(""); }
     }
 
     function togglePanel(targetScreen) {
