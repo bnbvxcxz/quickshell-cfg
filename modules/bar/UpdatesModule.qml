@@ -44,6 +44,26 @@ BarModule {
     Layout.preferredWidth: visible ? -1 : 0
     hoverEnabled: true
 
+    readonly property bool popupHovered: root.containsMouse || popupHoverArea.containsMouse
+    property bool popupOpen: false
+
+    onPopupHoveredChanged: {
+        if (popupHovered) {
+            hideGrace.stop();
+            popupOpen = true;
+            return;
+        }
+        hideGrace.restart();
+    }
+
+    Timer {
+        id: hideGrace
+        interval: 150
+        onTriggered: {
+            if (!root.popupHovered) root.popupOpen = false;
+        }
+    }
+
     onClicked: {
         Logger.debug("Updates", `Click -> launch updater (${SystemState.updCount} pending)`);
         HardwareState.runCmd(["sh", "-c", 'nohup setsid "$@" >/dev/null 2>&1 &', "sh"].concat(Commands.terminalArgs("quickshell_update", [Commands.updateScript])));
@@ -67,7 +87,7 @@ BarModule {
         anchor.edges: Edges.Bottom
         anchor.gravity: Edges.Bottom
 
-        visible: (root.containsMouse || popupHoverArea.containsMouse) && SystemState.updCount > 0
+        visible: (root.popupOpen || breakdownCard.opacity > 0.01) && SystemState.updCount > 0
         color: "transparent"
 
         implicitWidth: breakdownCard.implicitWidth
@@ -85,6 +105,12 @@ BarModule {
             color: Theme.surface_container_high
             border.color: Qt.alpha(root.currentModBg, 0.9)
             border.width: 1
+            opacity: (root.popupOpen && SystemState.updCount > 0) ? 1.0 : 0.0
+            scale: (root.popupOpen && SystemState.updCount > 0) ? 1.0 : 0.96
+            transformOrigin: Item.Top
+
+            Behavior on opacity { NumberAnimation { duration: 110; easing.type: Easing.OutCubic } }
+            Behavior on scale { NumberAnimation { duration: 110; easing.type: Easing.OutCubic } }
 
             MouseArea {
                 id: popupHoverArea
