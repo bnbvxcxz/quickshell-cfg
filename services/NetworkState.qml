@@ -281,6 +281,7 @@ Item {
         id: iwdProbeProc
         command: ["sh", "-c", "command -v iwctl >/dev/null 2>&1 && { [ -d /run/iwd ] || pgrep -x iwd >/dev/null 2>&1; }"]
         onExited: (code, status) => {
+            if (root.backend === "nm") return;
             if (code === 0) {
                 root.backend = "iwd";
                 Logger.info("Network", "Using standalone iwd backend");
@@ -327,13 +328,25 @@ Item {
         onTriggered: root.pollIwd()
     }
 
-    Component.onCompleted: {
+    function initBackend() {
         if (Networking.backend === NetworkBackendType.NetworkManager) {
-            root.backend = "nm";
-            Logger.info("Network", "Using NetworkManager backend");
+            if (root.backend !== "nm") {
+                root.backend = "nm";
+                Logger.info("Network", "Using NetworkManager backend");
+            }
+            iwdPollTimer.stop();
             syncNm();
             return;
         }
-        iwdProbeProc.running = true;
+        if (root.backend === "none" && !iwdProbeProc.running) {
+            iwdProbeProc.running = true;
+        }
     }
+
+    Connections {
+        target: Networking
+        function onBackendChanged() { root.initBackend(); }
+    }
+
+    Component.onCompleted: root.initBackend()
 }

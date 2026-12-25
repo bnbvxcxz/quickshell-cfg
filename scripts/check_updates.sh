@@ -8,6 +8,7 @@ cache_age=$(stat -c %Y "$cache_file" 2>/dev/null || echo 0)
 
 if [ ! -f "$cache_file" ] || (( now - cache_age > 1800 )); then
     tmp_dir=$(mktemp -d /tmp/qs-upd.XXXXXX)
+    trap 'rm -rf "$tmp_dir"' EXIT
 
     (checkupdates 2>/dev/null | grep -cve '^\s*$' > "$tmp_dir/arch_up") &
     (pacman -Qqn 2>/dev/null | wc -l > "$tmp_dir/arch_total") &

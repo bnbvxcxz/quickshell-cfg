@@ -112,8 +112,6 @@ Item {
     }
 
     function screenPlacement(name) {
-        if (backend && typeof backend.ensureOutput === "function" && name) backend.ensureOutput(name);
-
         let target = null;
         for (let i = 0; i < monitors.length; i++) {
             if (monitors[i].name === name) { target = monitors[i]; break; }

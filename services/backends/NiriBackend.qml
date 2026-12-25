@@ -47,6 +47,7 @@ Item {
     }
 
     property string pendingFocusBase: ""
+    property string _queuedFocusBase: ""
 
     Process {
         id: focusWinProc
@@ -69,6 +70,13 @@ Item {
                 } catch(e) { Logger.warn("Niri", "Windows parse error: " + e); }
             }
         }
+        onExited: {
+            if (root._queuedFocusBase) {
+                root.pendingFocusBase = root._queuedFocusBase;
+                root._queuedFocusBase = "";
+                focusWinProc.running = true;
+            }
+        }
     }
 
     function focusApp(appName, desktopEntry) {
@@ -80,8 +88,12 @@ Item {
         if (!base) return;
 
         Logger.debug("Niri", `focusApp: ${base}`);
+        if (focusWinProc.running) {
+            root._queuedFocusBase = base;
+            return;
+        }
         root.pendingFocusBase = base;
-        if (!focusWinProc.running) focusWinProc.running = true;
+        focusWinProc.running = true;
     }
 
     function refreshOutputs() {
@@ -154,7 +166,7 @@ Item {
     function applyWindowOpenedOrChanged(w) {
         if (!w || w.id === undefined) return;
         let key = String(w.id);
-        let map = root.windowsById;
+        let map = Object.assign({}, root.windowsById);
         map[key] = w;
         root.windowsById = map;
         if (w.is_focused || (root.activeTop && root.activeTop.address === key)) {
@@ -165,7 +177,7 @@ Item {
     function applyWindowClosed(id) {
         if (id === undefined || id === null) return;
         let key = String(id);
-        let map = root.windowsById;
+        let map = Object.assign({}, root.windowsById);
         delete map[key];
         root.windowsById = map;
         if (root.activeTop && root.activeTop.address === key) {

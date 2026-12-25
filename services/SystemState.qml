@@ -181,6 +181,12 @@ Item {
     Process {
         id: idleInhibitor
         command: ["systemd-inhibit", "--what=idle", "--who=quickshell", "--why=Bar inhibitor", "sleep", "infinity"]
+        onExited: (code, status) => {
+            if (root.idleInhibited) {
+                root.idleInhibited = false;
+                Logger.warn("System", `Idle inhibitor exited unexpectedly (code=${code})`);
+            }
+        }
     }
 
     function toggleIdleInhibit() {
