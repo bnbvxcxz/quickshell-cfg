@@ -89,16 +89,23 @@ RowLayout {
 
             Layout.fillWidth: true
             Layout.preferredHeight: root.isCompact ? Math.round(24 * root.scaleFactor) : Math.round(32 * root.scaleFactor)
-            radius: Metrics.cornerRadius
+            radius: root.isCompact ? Math.max(4, Metrics.cornerRadius - 4) : Metrics.cornerRadius
+            scale: btnMouse.pressed ? 0.96 : 1.0
 
             color: toggled ? Theme.primary : Qt.alpha(Theme.surface_container_high, Metrics.cardHighOpacity)
             border.color: toggled ? Theme.primary : Qt.alpha(Theme.outline_variant, Metrics.subtleOutlineOpacity)
             border.width: 1
 
             Behavior on Layout.preferredHeight {
-                NumberAnimation { duration: 90; easing.type: Easing.OutQuad }
+                NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
             }
-            Behavior on color { ColorAnimation { duration: 140 } }
+            Behavior on radius {
+                NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
+            }
+            Behavior on scale {
+                NumberAnimation { duration: 90; easing.type: Easing.OutCubic }
+            }
+            Behavior on color { ColorAnimation { duration: 140; easing.type: Easing.OutCubic } }
 
             Text {
                 anchors.centerIn: parent
@@ -114,6 +121,7 @@ RowLayout {
             }
 
             MouseArea {
+                id: btnMouse
                 anchors.fill: parent
                 cursorShape: Qt.PointingHandCursor
                 onClicked: {

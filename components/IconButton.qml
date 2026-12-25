@@ -17,11 +17,16 @@ Text {
     font.pixelSize: pixelSize
     font.bold: Typography.globalBold
     font.italic: Typography.globalItalic
+    scale: btnMouse.pressed ? 0.9 : (btnMouse.containsMouse ? 1.06 : 1.0)
 
-    Behavior on color { ColorAnimation { duration: 120 } }
+    Behavior on scale { NumberAnimation { duration: 90; easing.type: Easing.OutCubic } }
+    Behavior on color { ColorAnimation { duration: 90; easing.type: Easing.OutCubic } }
+    Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
 
     MouseArea {
+        id: btnMouse
         anchors.fill: parent
+        hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         onClicked: root.clicked()
     }

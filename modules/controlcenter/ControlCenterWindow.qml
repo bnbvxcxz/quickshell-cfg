@@ -205,7 +205,7 @@ PanelWindow {
                 spacing: root.isExpandedMode ? Math.round(4 * root.s) : Math.round(8 * root.s)
 
                 Behavior on spacing {
-                    NumberAnimation { duration: 90; easing.type: Easing.OutQuad }
+                    NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
                 }
 
                 QuickToggles {

@@ -372,11 +372,31 @@ Item {
                 }
             }
 
-            NotificationHistoryTree {
-                visible: !card.isToast && card.expanded && card.treeItems.length > 0
-                treeItems: card.treeItems
-                scaleFactor: card.scaleFactor
-                formatMarkupFn: card.formatMarkup
+            Item {
+                id: treeWrap
+                readonly property bool active: !card.isToast && card.expanded && card.treeItems.length > 0
+                Layout.fillWidth: true
+                Layout.preferredHeight: active ? historyTree.implicitHeight : 0
+                opacity: active ? 1.0 : 0.0
+                visible: opacity > 0.01 || Layout.preferredHeight > 0.5
+                clip: true
+
+                Behavior on Layout.preferredHeight {
+                    NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
+                }
+                Behavior on opacity {
+                    NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
+                }
+
+                NotificationHistoryTree {
+                    id: historyTree
+                    anchors.top: parent.top
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    treeItems: card.treeItems
+                    scaleFactor: card.scaleFactor
+                    formatMarkupFn: card.formatMarkup
+                }
             }
 
             NotificationActions {

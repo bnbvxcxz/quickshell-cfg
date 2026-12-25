@@ -58,25 +58,33 @@ Rectangle {
     Layout.maximumHeight: targetHeight
 
     Behavior on Layout.preferredHeight {
-        NumberAnimation { duration: 90; easing.type: Easing.OutQuad }
+        NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
     }
     Behavior on Layout.maximumHeight {
-        NumberAnimation { duration: 90; easing.type: Easing.OutQuad }
+        NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
     }
     Behavior on implicitHeight {
-        NumberAnimation { duration: 90; easing.type: Easing.OutQuad }
+        NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
     }
 
     MprisCompactStrip {
-        visible: MediaState.hasMedia && deckRoot.isScrolledCompact
+        readonly property bool active: MediaState.hasMedia && deckRoot.isScrolledCompact
+        opacity: active ? 1.0 : 0.0
+        scale: active ? 1.0 : 0.98
+        visible: opacity > 0.01
         scaleFactor: deckRoot.scaleFactor
         onRequestExpand: deckRoot.requestExpand()
+
+        Behavior on opacity { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+        Behavior on scale { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
     }
 
     // Exposed socket selector bar shown whenever 2+ MPRIS players are active.
     RowLayout {
         id: socketBar
-        visible: MediaState.hasMedia && deckRoot.hasMultiPlayers && !deckRoot.isScrolledCompact
+        readonly property bool active: MediaState.hasMedia && deckRoot.hasMultiPlayers && !deckRoot.isScrolledCompact
+        opacity: active ? 1.0 : 0.0
+        visible: opacity > 0.01
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
@@ -86,6 +94,8 @@ Rectangle {
         height: Math.round(18 * deckRoot.scaleFactor)
         spacing: Math.round(4 * deckRoot.scaleFactor)
         z: 2
+
+        Behavior on opacity { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
 
         Repeater {
             model: MediaState.validPlayers
@@ -99,6 +109,8 @@ Rectangle {
                 Layout.fillHeight: true
                 radius: Math.round(6 * deckRoot.scaleFactor)
                 color: isSelected ? Theme.primary : Qt.alpha(Theme.surface_container_highest, 0.65)
+
+                Behavior on color { ColorAnimation { duration: 140; easing.type: Easing.OutCubic } }
 
                 Text {
                     anchors.centerIn: parent
@@ -129,18 +141,30 @@ Rectangle {
         anchors.bottom: parent.bottom
 
         MprisSideView {
-            visible: MediaState.hasMedia && !deckRoot.isScrolledCompact && !deckRoot.useTopMode
+            readonly property bool active: MediaState.hasMedia && !deckRoot.isScrolledCompact && !deckRoot.useTopMode
+            opacity: active ? 1.0 : 0.0
+            scale: active ? 1.0 : 0.98
+            visible: opacity > 0.01
             scaleFactor: deckRoot.scaleFactor
             artRatio: deckRoot.artRatio
             onToggleMode: deckRoot.manualTopMode = !deckRoot.manualTopMode
+
+            Behavior on opacity { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+            Behavior on scale { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
         }
 
         MprisTopView {
             id: topView
-            visible: MediaState.hasMedia && !deckRoot.isScrolledCompact && deckRoot.useTopMode
+            readonly property bool active: MediaState.hasMedia && !deckRoot.isScrolledCompact && deckRoot.useTopMode
+            opacity: active ? 1.0 : 0.0
+            scale: active ? 1.0 : 0.98
+            visible: opacity > 0.01
             scaleFactor: deckRoot.scaleFactor
             artRatio: deckRoot.artRatio
             onToggleMode: deckRoot.manualTopMode = !deckRoot.manualTopMode
+
+            Behavior on opacity { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+            Behavior on scale { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
         }
     }
 }

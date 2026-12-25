@@ -21,9 +21,9 @@ Item {
     clip: true
     opacity: isCompact ? 0.0 : 1.0
 
-    Behavior on Layout.preferredHeight { NumberAnimation { duration: 90; easing.type: Easing.OutQuad } }
-    Behavior on Layout.maximumHeight { NumberAnimation { duration: 90; easing.type: Easing.OutQuad } }
-    Behavior on opacity { NumberAnimation { duration: 80; easing.type: Easing.OutQuad } }
+    Behavior on Layout.preferredHeight { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
+    Behavior on Layout.maximumHeight { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
+    Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
 
     ColumnLayout {
         anchors.top: parent.top

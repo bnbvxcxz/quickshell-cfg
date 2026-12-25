@@ -162,6 +162,19 @@ Item {
                 interactive: root.isExpanded
                 boundsBehavior: Flickable.StopAtBounds
 
+                add: Transition {
+                    ParallelAnimation {
+                        NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 160; easing.type: Easing.OutCubic }
+                        NumberAnimation { property: "scale"; from: 0.97; to: 1.0; duration: 160; easing.type: Easing.OutCubic }
+                    }
+                }
+                remove: Transition {
+                    NumberAnimation { property: "opacity"; to: 0; duration: 140; easing.type: Easing.OutCubic }
+                }
+                displaced: Transition {
+                    NumberAnimation { properties: "x,y"; duration: 160; easing.type: Easing.OutCubic }
+                }
+
                 ScrollIndicator.vertical: ScrollIndicator {
                     active: list.contentHeight > list.height
                     contentItem: Rectangle {
