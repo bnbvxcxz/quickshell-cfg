@@ -278,16 +278,38 @@ Item {
     }
 
     Process {
+        id: nmProbeProc
+        command: ["systemctl", "is-active", "--quiet", "NetworkManager"]
+        onExited: (code, status) => {
+            if (code === 0 && Networking.backend === NetworkBackendType.NetworkManager) {
+                if (root.backend !== "nm") {
+                    root.backend = "nm";
+                    Logger.info("Network", "Using NetworkManager backend");
+                }
+                iwdPollTimer.stop();
+                root.syncNm();
+                return;
+            }
+            root.activeNetwork = null;
+            root.backend = "none";
+            if (!iwdProbeProc.running) {
+                iwdProbeProc.running = true;
+            }
+        }
+    }
+
+    Process {
         id: iwdProbeProc
         command: ["sh", "-c", "command -v iwctl >/dev/null 2>&1 && { [ -d /run/iwd ] || pgrep -x iwd >/dev/null 2>&1; }"]
         onExited: (code, status) => {
-            if (root.backend === "nm") return;
             if (code === 0) {
+                root.activeNetwork = null;
                 root.backend = "iwd";
                 Logger.info("Network", "Using standalone iwd backend");
                 root.pollIwd();
                 return;
             }
+            root.activeNetwork = null;
             root.backend = "none";
             Logger.info("Network", "No active network backend (NM/iwd unavailable)");
             root.applyState("none", "disconnected", "", "disconnected", -1, 0, "");
@@ -330,22 +352,16 @@ Item {
 
     function initBackend() {
         if (Networking.backend === NetworkBackendType.NetworkManager) {
-            if (root.backend !== "nm") {
-                root.backend = "nm";
-                Logger.info("Network", "Using NetworkManager backend");
+            if (!nmProbeProc.running) {
+                nmProbeProc.running = true;
             }
-            iwdPollTimer.stop();
-            syncNm();
             return;
         }
-        if (root.backend === "none" && !iwdProbeProc.running) {
+        root.activeNetwork = null;
+        root.backend = "none";
+        if (!iwdProbeProc.running) {
             iwdProbeProc.running = true;
         }
-    }
-
-    Connections {
-        target: Networking
-        function onBackendChanged() { root.initBackend(); }
     }
 
     Component.onCompleted: root.initBackend()
