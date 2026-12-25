@@ -1,5 +1,5 @@
 // Compact media strip for scrolled control center states.
-// Displays play/pause state and current track timer with expand trigger.
+// Displays play/pause state, track title, and current track timer with expand trigger.
 
 import QtQuick
 import QtQuick.Layouts
@@ -41,14 +41,26 @@ RowLayout {
             }
 
             Text {
-                text: root.timeString
+                text: MediaState.cleanTitle !== "" ? MediaState.cleanTitle : "No Media Active"
                 color: Theme.on_surface
                 font.family: Typography.family
                 font.pixelSize: Typography.sizeSmall(root.scaleFactor)
                 font.bold: Typography.globalBold
                 font.weight: Typography.globalWeight
                 font.italic: Typography.globalItalic
+                elide: Text.ElideRight
                 Layout.fillWidth: true
+                Layout.alignment: Qt.AlignVCenter
+            }
+
+            Text {
+                text: root.timeString
+                color: Theme.on_surface_variant
+                font.family: Typography.family
+                font.pixelSize: Typography.sizeSmall(root.scaleFactor)
+                font.bold: Typography.globalBold
+                font.weight: Typography.globalWeight
+                font.italic: Typography.globalItalic
                 Layout.alignment: Qt.AlignVCenter
             }
         }
