@@ -196,10 +196,10 @@ Item {
     property string briFile: ""
     property int briMax: 100
 
-    // Discover the first sysfs backlight device once at startup so FileView watches changes event-driven.
+    // Discover the active sysfs backlight device once at startup so FileView tracks what brightnessctl modifies.
     Process {
         id: briPathProbe
-        command: ["bash", "-c", 'd=$(ls -d /sys/class/backlight/* 2>/dev/null | head -n1); if [ -n "$d" ]; then echo "$d/brightness:$(cat "$d/max_brightness" 2>/dev/null || echo 100)"; fi']
+        command: ["bash", "-c", 'dev=$(brightnessctl -c backlight -l -m 2>/dev/null | head -n1 | cut -d, -f1); if [ -z "$dev" ]; then for p in /sys/class/backlight/amdgpu_bl* /sys/class/backlight/intel_backlight /sys/class/backlight/*; do [ -d "$p" ] || continue; case "${p##*/}" in acpi_video*) continue ;; esac; dev="${p##*/}"; break; done; [ -z "$dev" ] && dev=$(ls -1 /sys/class/backlight 2>/dev/null | head -n1); fi; if [ -n "$dev" ] && [ -d "/sys/class/backlight/$dev" ]; then echo "/sys/class/backlight/$dev/brightness:$(cat "/sys/class/backlight/$dev/max_brightness" 2>/dev/null || echo 100)"; fi']
         running: true
         stdout: SplitParser {
             onRead: line => {
