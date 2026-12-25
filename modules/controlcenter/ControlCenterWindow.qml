@@ -39,8 +39,13 @@ PanelWindow {
     // Exclusive grabs keyboard focus immediately on open so Escape works without clicking inside first.
     WlrLayershell.keyboardFocus: root.isTargetScreen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     WlrLayershell.exclusionMode: ExclusionMode.Ignore
-    // Restrict pointer input to panelBox so the transparent topMargin strip never eats bar clicks.
-    mask: Region { item: panelBox }
+    // Leave the top bar strip unmasked so bar clicks pass through without clipping panelBox slides.
+    mask: Region {
+        x: 0
+        y: root.topMargin
+        width: root.width
+        height: root.drawerHeight
+    }
 
     Shortcut {
         sequence: "Escape"
