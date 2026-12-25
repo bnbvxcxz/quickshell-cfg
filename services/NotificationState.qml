@@ -309,8 +309,16 @@ Item {
             let actsJson = JSON.stringify(serActs);
 
             if (!isTrans && root.histModel.count > 0) {
-                let first = root.histModel.get(0);
-                if (first.appName === app && (first.summary === sum || app === "blueman" || app === "Bluetooth")) {
+                let matchIdx = -1;
+                for (let i = 0; i < root.histModel.count; i++) {
+                    let entry = root.histModel.get(i);
+                    if (entry.appName === app && (entry.summary === sum || app === "blueman" || app === "Bluetooth")) {
+                        matchIdx = i;
+                        break;
+                    }
+                }
+                if (matchIdx >= 0) {
+                    let first = root.histModel.get(matchIdx);
                     let oldId = first.id;
                     if (oldId !== nid) {
                         delete root.notifMap[oldId];
@@ -341,9 +349,10 @@ Item {
                         historyTree: JSON.stringify(tree),
                         actionsJson: actsJson
                     };
-                    root.applyModelProps(root.histModel, 0, patch);
+                    root.applyModelProps(root.histModel, matchIdx, patch);
+                    if (matchIdx > 0) root.histModel.move(matchIdx, 0, 1);
 
-                    // Keep any visible toast in sync when grouped into the latest history entry.
+                    // Keep any visible toast in sync when grouped into a history entry.
                     if (!isReplay) {
                         for (let i = 0; i < root.toastModel.count; i++) {
                             if (root.toastModel.get(i).id === oldId) {

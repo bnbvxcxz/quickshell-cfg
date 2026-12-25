@@ -221,15 +221,17 @@ Item {
 
                         Rectangle {
                             visible: !card.isToast && card.itemData && card.itemData.repeatCount > 1
-                            implicitWidth: repeatTxt.implicitWidth + Math.round(10 * card.scaleFactor)
+                            implicitWidth: repeatTxt.implicitWidth + Math.round(12 * card.scaleFactor)
                             implicitHeight: Math.round(18 * card.scaleFactor)
                             radius: Math.round(9 * card.scaleFactor)
-                            color: Qt.alpha(Theme.tertiary_container, 0.8)
+                            color: badgeMouse.containsMouse ? Theme.tertiary_container : Qt.alpha(Theme.tertiary_container, 0.8)
+                            border.color: Qt.alpha(Theme.outline_variant, 0.4)
+                            border.width: 1
 
                             Text {
                                 id: repeatTxt
                                 anchors.centerIn: parent
-                                text: card.itemData ? `${card.itemData.repeatCount}` : "1"
+                                text: card.itemData ? `${card.itemData.repeatCount} ${card.expanded ? "▴" : "▾"}` : "1"
                                 color: Theme.on_tertiary_container
                                 font.family: Typography.family
                                 font.pixelSize: Math.max(8, Typography.sizeSmall(card.scaleFactor) - 1)
@@ -239,7 +241,9 @@ Item {
                             }
 
                             MouseArea {
+                                id: badgeMouse
                                 anchors.fill: parent
+                                hoverEnabled: true
                                 cursorShape: Qt.PointingHandCursor
                                 onClicked: card.expanded = !card.expanded
                             }
@@ -248,23 +252,6 @@ Item {
                         Item {
                             visible: !card.isToast
                             Layout.fillWidth: true
-                        }
-
-                        Text {
-                            visible: !card.isToast && card.itemData && card.itemData.repeatCount > 1
-                            text: card.expanded ? "󰅃" : "󰅀"
-                            color: Theme.on_surface_variant
-                            font.family: Typography.family
-                            font.pixelSize: Typography.sizeSmall(card.scaleFactor)
-                            font.bold: Typography.globalBold
-                            font.weight: Typography.globalWeight
-                            font.italic: Typography.globalItalic
-
-                            MouseArea {
-                                anchors.fill: parent
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: card.expanded = !card.expanded
-                            }
                         }
                     }
 

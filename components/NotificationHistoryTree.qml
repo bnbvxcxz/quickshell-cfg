@@ -24,27 +24,24 @@ ColumnLayout {
     Repeater {
         model: root.treeItems
 
-        ColumnLayout {
+        RowLayout {
             id: treeRow
             required property var modelData
             required property int index
             Layout.fillWidth: true
-            spacing: 2
+            spacing: Math.round(8 * root.scaleFactor)
 
-            RowLayout {
+            // Subtle left accent bar to visually group stacked entries without noisy prefixes.
+            Rectangle {
+                Layout.preferredWidth: Math.max(2, Math.round(2 * root.scaleFactor))
+                Layout.fillHeight: true
+                radius: width / 2
+                color: Qt.alpha(Theme.primary, 0.45)
+            }
+
+            ColumnLayout {
                 Layout.fillWidth: true
-
-                Text {
-                    text: `• Message #${root.treeItems.length - treeRow.index}`
-                    color: Theme.tertiary
-                    font.family: Typography.family
-                    font.pixelSize: Math.max(8, Typography.sizeSmall(root.scaleFactor) - 1)
-                    font.bold: Typography.globalBold
-                    font.weight: Typography.globalWeight
-                    font.italic: Typography.globalItalic
-                }
-
-                Item { Layout.fillWidth: true }
+                spacing: 2
 
                 Text {
                     text: treeRow.modelData.time || ""
@@ -54,23 +51,23 @@ ColumnLayout {
                     font.bold: Typography.globalBold
                     font.weight: Typography.globalWeight
                     font.italic: Typography.globalItalic
+                    visible: text.length > 0
                 }
-            }
 
-            Text {
-                text: root.formatMarkupFn ? root.formatMarkupFn(treeRow.modelData.body || "") : (treeRow.modelData.body || "")
-                textFormat: Text.StyledText
-                linkColor: Theme.primary
-                color: Theme.on_surface
-                font.family: Typography.family
-                font.pixelSize: Typography.sizeSmall(root.scaleFactor)
-                font.bold: Typography.globalBold
-                font.weight: Typography.globalWeight
-                font.italic: Typography.globalItalic
-                wrapMode: Text.Wrap
-                Layout.fillWidth: true
-                Layout.leftMargin: Math.round(8 * root.scaleFactor)
-                onLinkActivated: link => Qt.openUrlExternally(link)
+                Text {
+                    text: root.formatMarkupFn ? root.formatMarkupFn(treeRow.modelData.body || "") : (treeRow.modelData.body || "")
+                    textFormat: Text.StyledText
+                    linkColor: Theme.primary
+                    color: Theme.on_surface
+                    font.family: Typography.family
+                    font.pixelSize: Typography.sizeSmall(root.scaleFactor)
+                    font.bold: Typography.globalBold
+                    font.weight: Typography.globalWeight
+                    font.italic: Typography.globalItalic
+                    wrapMode: Text.Wrap
+                    Layout.fillWidth: true
+                    onLinkActivated: link => Qt.openUrlExternally(link)
+                }
             }
         }
     }

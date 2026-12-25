@@ -190,9 +190,6 @@ Item {
                     onCardClicked: {
                         Logger.debug("NotifHistory", `Clicked #${model.id} (${model.appName})`);
                         NotificationState.activateNotification(model.id, model.appName, model.desktopEntry);
-                        if (model.repeatCount > 1) {
-                            histCard.expanded = !histCard.expanded;
-                        }
                     }
 
                     onCloseClicked: {
