@@ -2,6 +2,7 @@
 // Renders grouped notification cards with action execution, inline replies, swipe-to-dismiss, and scroll gestures.
 
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
 import "../../config"
 import "../../services"
@@ -161,6 +162,15 @@ Item {
                 interactive: root.isExpanded
                 boundsBehavior: Flickable.StopAtBounds
 
+                ScrollIndicator.vertical: ScrollIndicator {
+                    active: list.contentHeight > list.height
+                    contentItem: Rectangle {
+                        implicitWidth: Math.max(3, Math.round(3 * root.scaleFactor))
+                        radius: implicitWidth / 2
+                        color: Qt.alpha(Theme.outline, 0.45)
+                    }
+                }
+
                 WheelHandler {
                     target: null
                     acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
@@ -199,6 +209,26 @@ Item {
                         Logger.debug("NotifHistory", `Inline reply #${model.id}`);
                         NotificationState.sendInlineReply(model.id, text);
                     }
+                }
+            }
+
+            // Subtle bottom fade cue when more notifications exist below the viewport.
+            Rectangle {
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                height: Math.round(24 * root.scaleFactor)
+                z: 2
+                opacity: (list.contentHeight > list.height && !list.atYEnd) ? 1.0 : 0.0
+                visible: opacity > 0.01
+
+                Behavior on opacity {
+                    NumberAnimation { duration: 140; easing.type: Easing.OutCubic }
+                }
+
+                gradient: Gradient {
+                    GradientStop { position: 0.0; color: "transparent" }
+                    GradientStop { position: 1.0; color: Qt.alpha(Theme.background, 0.92) }
                 }
             }
         }
