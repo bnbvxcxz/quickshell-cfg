@@ -4,7 +4,7 @@ State and IPC live in `services/`, tokens and scaling live in `config/`, reusabl
 
 ## Root
 - `shell.qml` — Entry point (`//@ pragma UseQApplication` for tray menus). Spawns per-screen `BarWindow`, `ControlCenterWindow`, `NotificationToast`, and `OsdWindow` variants and registers all IPC handlers (`drawer`, `dnd`, `hw`, `osd`, `updates`, `test`, `log`, `theme`).
-- `tests.sh` — Stress tests notifications (`./tests.sh notifs`), bar module states (`./tests.sh pills`), or both (`./tests.sh`).
+- `tests.sh` — Stress tests notifications (`./tests.sh notifs`), bar module states and OSD/hardware IPC (`./tests.sh pills`), static checks (`./tests.sh lint`), or both runtime suites (`./tests.sh`).
 
 ## `config/`
 - `Metrics.qml` — Main user-facing styling and scaling config. Holds `moduleRadius` (`-1` for pills, `>= 0` for boxes), `baseModuleGapX`, `baseModuleGapY`, `baseBarMarginX`, `baseModulePadding`, `cornerRadius`, borders, opacities, and DPI scaling (`scaleFor(screen)`, `scaled(val, scale)`).
