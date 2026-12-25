@@ -34,8 +34,15 @@ PanelWindow {
 
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "quickshell-control-center"
-    WlrLayershell.keyboardFocus: (root.isTargetScreen && NotificationState.hasInlineReply) ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: root.isTargetScreen ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     WlrLayershell.exclusionMode: ExclusionMode.Ignore
+
+    Shortcut {
+        sequence: "Escape"
+        enabled: root.isTargetScreen
+        context: Qt.WindowShortcut
+        onActivated: root.requestClose()
+    }
 
     anchors {
         top: true

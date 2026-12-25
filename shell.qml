@@ -7,6 +7,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
+import "./config"
 import "./services"
 import "./modules/bar"
 import "./modules/controlcenter"
@@ -102,6 +103,8 @@ Scope {
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
             WlrLayershell.exclusionMode: ExclusionMode.Ignore
             anchors { top: true; bottom: true; left: true; right: true }
+            // Keep the top bar clickable so pill clicks toggle/switch instead of hitting the backdrop.
+            margins.top: Metrics.scaled(Metrics.baseBarHeight, Metrics.scaleFor(modelData))
             color: "transparent"
 
             MouseArea {
