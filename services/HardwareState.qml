@@ -171,10 +171,26 @@ Item {
         if (show) root.osdTriggered("microphone", 1.0, source.audio.muted ? "󰍭" : "󰍬", source.audio.muted);
     }
 
+    property bool capsOsdPending: false
+
+    Timer {
+        id: capsSyncTimer
+        interval: 30
+        running: false
+        repeat: false
+        onTriggered: capsWatcher.reload()
+    }
+
     function toggleCaps() {
-        root.isCapsOn = !root.isCapsOn;
-        Logger.debug("Hardware", `CapsLock=${root.isCapsOn}`);
-        root.osdTriggered("capslock", root.isCapsOn ? 1.0 : 0.0, "󰪛", false);
+        if (root.capsFile.length === 0) {
+            root.isCapsOn = !root.isCapsOn;
+            Logger.debug("Hardware", `CapsLock=${root.isCapsOn} (fallback)`);
+            root.osdTriggered("capslock", root.isCapsOn ? 1.0 : 0.0, "󰪛", false);
+            return;
+        }
+        // Delay briefly so the kernel LED sysfs value reflects the key press before reading.
+        root.capsOsdPending = true;
+        capsSyncTimer.restart();
     }
 
     property string briFile: ""
@@ -208,6 +224,39 @@ Item {
                 root.brightness = Math.max(0.01, Math.min(1.0, raw / root.briMax));
                 root.lastBri = root.brightness;
             }
+        }
+    }
+
+    property string capsFile: ""
+
+    // Discover the first sysfs Caps Lock LED once at startup so FileView watches hardware state.
+    Process {
+        id: capsPathProbe
+        command: ["bash", "-c", 'ls -d /sys/class/leds/*::capslock/brightness 2>/dev/null | head -n1']
+        running: true
+        stdout: SplitParser {
+            onRead: line => {
+                let path = line.trim();
+                if (path.length === 0) return;
+                root.capsFile = path;
+                Logger.debug("Hardware", `CapsLock LED: ${root.capsFile}`);
+            }
+        }
+    }
+
+    FileView {
+        id: capsWatcher
+        path: root.capsFile
+        watchChanges: root.capsFile.length > 0
+        onFileChanged: reload()
+        onLoaded: {
+            let raw = parseInt(text().trim());
+            if (!isNaN(raw)) root.isCapsOn = raw > 0;
+            if (!root.capsOsdPending) return;
+            root.capsOsdPending = false;
+            capsSyncTimer.stop();
+            Logger.debug("Hardware", `CapsLock=${root.isCapsOn}`);
+            root.osdTriggered("capslock", root.isCapsOn ? 1.0 : 0.0, "󰪛", false);
         }
     }
 }
