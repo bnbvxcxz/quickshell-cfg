@@ -26,6 +26,7 @@ PanelWindow {
     readonly property real screenH: root.screen ? (root.screen.height || (root.screen.geometry ? root.screen.geometry.height : 1080)) : 1080
     readonly property real baseMargin: Metrics.scaled(8, s)
     readonly property real topMargin: Metrics.scaled(Metrics.baseBarHeight + 4, s)
+    readonly property real overshootPad: Metrics.scaled(64, s)
     readonly property real drawerWidth: Metrics.scaled(Metrics.baseDrawerWidth, s)
     // Clamp drawer height so it never clips off the bottom on shorter or high-DPI screens.
     readonly property real drawerHeight: Math.min(Metrics.scaled(Metrics.baseDrawerHeight, s), screenH - topMargin - baseMargin)
@@ -39,11 +40,11 @@ PanelWindow {
     // Exclusive grabs keyboard focus immediately on open so Escape works without clicking inside first.
     WlrLayershell.keyboardFocus: root.isTargetScreen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     WlrLayershell.exclusionMode: ExclusionMode.Ignore
-    // Leave the top bar strip unmasked so bar clicks pass through without clipping panelBox slides.
+    // Leave the top bar strip and overshoot padding unmasked so bar/backdrop clicks pass through.
     mask: Region {
-        x: 0
+        x: root.screenMode === 0 ? root.overshootPad : 0
         y: root.topMargin
-        width: root.width
+        width: root.drawerWidth + root.baseMargin
         height: root.drawerHeight
     }
 
@@ -60,9 +61,9 @@ PanelWindow {
         right: root.screenMode === 0
     }
 
-    // Extend window to the screen edge so panelBox slides completely off-screen without clipping.
-    implicitWidth: drawerWidth + baseMargin
-    implicitHeight: drawerHeight + topMargin
+    // Extend window to the screen edge plus overshootPad so spring animations never clip.
+    implicitWidth: drawerWidth + baseMargin + overshootPad
+    implicitHeight: drawerHeight + topMargin + overshootPad
     color: "transparent"
     visible: false
 
@@ -75,8 +76,8 @@ PanelWindow {
         mode: root.isTargetScreen ? "instant" : "exit"
     }
 
-    readonly property real openX: root.screenMode === 0 ? 0 : root.baseMargin
-    readonly property real closedX: root.screenMode === 0 ? (root.drawerWidth + root.baseMargin) : (-root.drawerWidth - root.baseMargin)
+    readonly property real openX: root.screenMode === 0 ? root.overshootPad : root.baseMargin
+    readonly property real closedX: root.screenMode === 0 ? root.implicitWidth : (-root.drawerWidth - root.baseMargin)
 
     SpringAnimation {
         id: animDrop
