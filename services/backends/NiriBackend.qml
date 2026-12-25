@@ -74,7 +74,9 @@ Item {
             if (root._queuedFocusBase) {
                 root.pendingFocusBase = root._queuedFocusBase;
                 root._queuedFocusBase = "";
-                focusWinProc.running = true;
+                Qt.callLater(() => {
+                    if (!focusWinProc.running) focusWinProc.running = true;
+                });
             }
         }
     }
