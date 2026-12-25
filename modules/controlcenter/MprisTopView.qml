@@ -92,6 +92,8 @@ ColumnLayout {
     Item {
         visible: MediaState.trackLen > 0
         Layout.fillWidth: true
+        Layout.leftMargin: Math.round(10 * root.scaleFactor)
+        Layout.rightMargin: Math.round(10 * root.scaleFactor)
         Layout.preferredHeight: Math.round(10 * root.scaleFactor)
 
         readonly property real progress: MediaState.trackLen > 0
