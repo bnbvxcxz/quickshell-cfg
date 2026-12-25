@@ -32,6 +32,7 @@ Scope {
     }
 
     property string lastPointerScreen: ""
+    onLastPointerScreenChanged: Metrics.pointerScreen = lastPointerScreen
     property string actScr: resolveTargetScreen("", "")
     property string prevScr: actScr
     property bool panelOpen: false

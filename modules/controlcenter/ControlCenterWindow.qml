@@ -23,10 +23,12 @@ PanelWindow {
     property bool isExpandedMode: false
 
     readonly property real s: Metrics.scaleFor(root.screen)
-    readonly property real drawerWidth: Metrics.scaled(Metrics.baseDrawerWidth, s)
-    readonly property real drawerHeight: Metrics.scaled(Metrics.baseDrawerHeight, s)
+    readonly property real screenH: root.screen ? (root.screen.height || (root.screen.geometry ? root.screen.geometry.height : 1080)) : 1080
     readonly property real baseMargin: Metrics.scaled(8, s)
     readonly property real topMargin: Metrics.scaled(Metrics.baseBarHeight + 4, s)
+    readonly property real drawerWidth: Metrics.scaled(Metrics.baseDrawerWidth, s)
+    // Clamp drawer height so it never clips off the bottom on shorter or high-DPI screens.
+    readonly property real drawerHeight: Math.min(Metrics.scaled(Metrics.baseDrawerHeight, s), screenH - topMargin - baseMargin)
 
     readonly property int screenMode: CompositorAdapter.resolveMode(root.screen ? root.screen.name : "")
     readonly property int activeScreenMode: CompositorAdapter.resolveMode(activeScreenName)

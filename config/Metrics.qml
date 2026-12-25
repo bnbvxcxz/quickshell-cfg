@@ -65,8 +65,10 @@ Item {
         return Math.max(0.85, Math.min(2.4, Math.round(rawScale * 100) / 100));
     }
 
+    property string pointerScreen: ""
+
     readonly property real currentScale: {
-        let mon = CompositorAdapter.focusMon;
+        let mon = pointerScreen || CompositorAdapter.focusMon;
         let screens = Quickshell.screens;
         for (let i = 0; i < screens.length; i++) {
             if (screens[i] && screens[i].name === mon) return scaleFor(screens[i]);
