@@ -23,14 +23,14 @@ Core:
 - `hyprland` or `niri`
 - `pipewire` + `pipewire-pulse` (`pactl`, `wpctl`)
 - `brightnessctl`
-- `networkmanager` (`nmcli`, `nmtui`)
+- `networkmanager` (`nmcli`, `nmtui`) or standalone `iwd` (`iwctl`, optional `impala`)
 - A Nerd Font (fallback: `JetBrainsMono NFP`)
 
 Optional:
 - `cava` (`MediaState` / `CavaModule`)
 - `matugen` (writes `config/Theme.qml`)
 - `pavucontrol` (audio module click)
-- `kitty` (`nmtui` and `scripts/update.sh`)
+- A terminal emulator (`$TERMINAL`, or auto-detected `kitty`, `foot`, `alacritty`, `ghostty`, `wezterm` for `nmtui`/`iwctl`/`impala` and `scripts/update.sh`)
 - `pacman-contrib` (`checkupdates`), `yay`, `flatpak` (`UpdatesModule`)
 - `libnotify` (`notify-send` for `tests.sh`)
 
