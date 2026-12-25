@@ -27,9 +27,15 @@ Rectangle {
     implicitHeight: Math.max(12, Metrics.scaled(Metrics.baseBarHeight - (Metrics.baseModuleGapY * 2), scaleFactor))
     implicitWidth: contentLayout.implicitWidth + (horizontalPadding * 2)
     radius: Metrics.moduleRadius < 0 ? Math.round(implicitHeight / 2) : Metrics.scaled(Metrics.moduleRadius, scaleFactor)
-    color: moduleColor
+    color: (modRoot.interactive && modRoot.clickable && modMouseArea.containsMouse)
+        ? Qt.tint(modRoot.moduleColor, Qt.alpha(Theme.on_surface, 0.06))
+        : modRoot.moduleColor
+    scale: (modRoot.interactive && modRoot.clickable && modMouseArea.pressed) ? 0.96 : 1.0
     border.width: Metrics.moduleBorderWidth
     border.color: Metrics.moduleBorderColor
+
+    Behavior on color { ColorAnimation { duration: 130 } }
+    Behavior on scale { NumberAnimation { duration: 90; easing.type: Easing.OutCubic } }
 
     Layout.alignment: Qt.AlignVCenter
     Layout.fillHeight: false
@@ -43,7 +49,7 @@ Rectangle {
         anchors.fill: parent
         enabled: modRoot.interactive && (modRoot.clickable || modRoot.wheelEnabled || modRoot.hoverEnabled)
         cursorShape: (modRoot.interactive && modRoot.clickable) ? Qt.PointingHandCursor : Qt.ArrowCursor
-        hoverEnabled: modRoot.hoverEnabled
+        hoverEnabled: modRoot.interactive && (modRoot.clickable || modRoot.hoverEnabled)
         acceptedButtons: (modRoot.interactive && modRoot.clickable)
             ? (Qt.LeftButton | Qt.RightButton | Qt.MiddleButton)
             : Qt.NoButton
