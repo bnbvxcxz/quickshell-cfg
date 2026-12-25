@@ -89,6 +89,48 @@ ColumnLayout {
         centerWhenFit: true
     }
 
+    Item {
+        visible: MediaState.trackLen > 0
+        Layout.fillWidth: true
+        Layout.preferredHeight: Math.round(10 * root.scaleFactor)
+
+        readonly property real progress: MediaState.trackLen > 0
+            ? Math.max(0, Math.min(1, MediaState.trackPos / MediaState.trackLen))
+            : 0
+
+        Rectangle {
+            anchors.verticalCenter: parent.verticalCenter
+            width: parent.width
+            height: Math.max(3, Math.round(4 * root.scaleFactor))
+            radius: height / 2
+            color: Theme.surface_container_highest
+
+            Rectangle {
+                anchors.left: parent.left
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
+                width: Math.round(parent.width * parent.parent.progress)
+                radius: parent.radius
+                color: Theme.primary
+            }
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            enabled: MediaState.canSeek && MediaState.trackLen > 0
+            cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+
+            function seekAt(xPos) {
+                if (width <= 0) return;
+                let ratio = Math.max(0, Math.min(1, xPos / width));
+                MediaState.seekTo(ratio * MediaState.trackLen);
+            }
+
+            onPressed: mouse => seekAt(mouse.x)
+            onPositionChanged: mouse => { if (pressed) seekAt(mouse.x); }
+        }
+    }
+
     RowLayout {
         Layout.alignment: Qt.AlignHCenter
         spacing: Math.round(20 * root.scaleFactor)

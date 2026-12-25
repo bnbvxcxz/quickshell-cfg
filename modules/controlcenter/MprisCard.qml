@@ -48,7 +48,8 @@ Rectangle {
     readonly property int targetHeight: {
         if (!MediaState.hasMedia) return 0;
         if (isScrolledCompact) return Math.round(34 * scaleFactor);
-        let baseH = useTopMode ? Math.round(topView.bannerH + 108 * scaleFactor) : Math.round(92 * scaleFactor);
+        let seekH = (useTopMode && MediaState.trackLen > 0) ? Math.round(14 * scaleFactor) : 0;
+        let baseH = useTopMode ? Math.round(topView.bannerH + 108 * scaleFactor) + seekH : Math.round(92 * scaleFactor);
         return baseH + switcherH;
     }
 
