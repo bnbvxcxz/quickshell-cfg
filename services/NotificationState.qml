@@ -227,6 +227,7 @@ Item {
     }
 
     function syncNotificationActions(nid, n) {
+        if (root.notifMap[nid] !== n) return;
         let extracted = extractActions(n);
         if (extracted.raw.length === 0) return;
         root.actionMap[nid] = extracted.raw;
@@ -292,9 +293,6 @@ Item {
             }
             if (rawActs.length === 0) Qt.callLater(() => root.syncNotificationActions(nid, n));
 
-            root.notifMap[nid] = n;
-            root.actionMap[nid] = rawActs;
-
             if (n.closed && typeof n.closed.connect === "function") {
                 n.closed.connect(() => root.removeToastById(nid));
             }
@@ -320,10 +318,16 @@ Item {
                 if (matchIdx >= 0) {
                     let first = root.histModel.get(matchIdx);
                     let oldId = first.id;
+                    let origSummary = first.summary;
+                    let origAppName = first.appName;
+                    let origDesktopEntry = first.desktopEntry;
+                    let origUrgency = first.urgency;
                     if (oldId !== nid) {
                         delete root.notifMap[oldId];
                         delete root.actionMap[oldId];
                     }
+                    root.notifMap[nid] = n;
+                    root.actionMap[nid] = rawActs;
 
                     let c = (first.repeatCount || 1) + 1;
                     let tree = [];
@@ -352,13 +356,34 @@ Item {
                     root.applyModelProps(root.histModel, matchIdx, patch);
                     if (matchIdx > 0) root.histModel.move(matchIdx, 0, 1);
 
-                    // Keep any visible toast in sync when grouped into a history entry.
+                    // Keep any visible toast in sync when grouped into a history entry, or re-pop it.
                     if (!isReplay) {
                         for (let i = 0; i < root.toastModel.count; i++) {
                             if (root.toastModel.get(i).id === oldId) {
                                 root.applyModelProps(root.toastModel, i, patch);
                                 return;
                             }
+                        }
+                        if (!root.panelOpen && !root.dnd) {
+                            root.toastModel.insert(0, {
+                                id: nid,
+                                summary: origSummary,
+                                body: body,
+                                appName: origAppName,
+                                desktopEntry: origDesktopEntry,
+                                appIcon: appIco,
+                                image: img,
+                                timestamp: ts,
+                                urgency: origUrgency,
+                                repeatCount: c,
+                                hasInlineReply: hasReply,
+                                inlineReplyPlaceholder: replyHint,
+                                resident: isRes,
+                                expireTimeout: expSec,
+                                progress: prog,
+                                historyTree: patch.historyTree,
+                                actionsJson: actsJson
+                            });
                         }
                     }
                     return;
@@ -386,10 +411,17 @@ Item {
                 actionsJson: actsJson
             };
 
+            let addHist = !isTrans && !root.hasHistoryId(nid);
+            let addToast = !isReplay && !root.panelOpen && !root.dnd;
+            if (!isTrans || addToast) {
+                root.notifMap[nid] = n;
+                root.actionMap[nid] = rawActs;
+            }
+
             Logger.debug("Notifications", `${isReplay ? "Restored" : "Received"} #${nid} from ${app} (actions=${serActs.length}, reply=${hasReply})`);
-            if (!isTrans && !root.hasHistoryId(nid)) root.histModel.insert(0, item);
+            if (addHist) root.histModel.insert(0, item);
             // Never replay restored lastGeneration notifications as fresh popups.
-            if (!isReplay && !root.panelOpen && !root.dnd) root.toastModel.insert(0, item);
+            if (addToast) root.toastModel.insert(0, item);
         }
     }
 }

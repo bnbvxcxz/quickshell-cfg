@@ -52,7 +52,12 @@ Item {
         if (!raw) return "";
         let s = String(raw);
         s = s.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
-        s = s.replace(/<span\b/gi, "<font").replace(/<\/span>/gi, "</font>");
+        s = s.replace(/<img\b[^>]*>/gi, "");
+        s = s.replace(/<span\b([^>]*)>/gi, (_, attrs) => {
+            let m = attrs.match(/\b(?:foreground|fgcolor|color)\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+            let col = m ? (m[1] || m[2] || "").replace(/[^#a-zA-Z0-9_-]/g, "") : "";
+            return col ? `<font color="${col}">` : "<font>";
+        }).replace(/<\/span>/gi, "</font>");
         s = s.replace(/&(?!amp;|lt;|gt;|quot;|apos;|#)/g, "&amp;");
         s = s.replace(/\r?\n/g, "<br/>");
         return s;
@@ -206,7 +211,7 @@ Item {
 
                         Text {
                             visible: card.isToast
-                            text: (card.itemData && card.itemData.summary) ? card.itemData.summary : "Notification"
+                            text: (card.itemData && card.itemData.summary) ? card.formatMarkup(card.itemData.summary) : "Notification"
                             textFormat: Text.StyledText
                             color: Theme.primary
                             font.family: Typography.family
@@ -315,7 +320,9 @@ Item {
                             Layout.fillWidth: true
                             Layout.minimumWidth: 0
                             visible: text.length > 0
-                            onLinkActivated: link => Qt.openUrlExternally(link)
+                            onLinkActivated: link => {
+                                if (/^https?:\/\/|^mailto:/i.test(link)) Qt.openUrlExternally(link);
+                            }
                         }
                     }
                 }

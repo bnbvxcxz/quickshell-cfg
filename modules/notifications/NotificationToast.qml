@@ -60,7 +60,7 @@ PanelWindow {
                 required property var modelData
                 required property int index
 
-                readonly property bool autoDismiss: modelData.expireTimeout !== 0 || modelData.urgency !== "critical"
+                readonly property bool autoDismiss: modelData.expireTimeout !== 0 && modelData.urgency !== "critical"
                 readonly property int timeoutMs: (modelData.expireTimeout !== undefined && modelData.expireTimeout > 0)
                     ? Math.min(15000, Math.round(modelData.expireTimeout * 1000))
                     : 5000
