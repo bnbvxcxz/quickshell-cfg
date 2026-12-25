@@ -19,24 +19,57 @@ RowLayout {
 
     onVisibleChanged: { if (visible && !radioProbe.running) radioProbe.running = true; }
 
+    function wifiToggleCmd(enable) {
+        if (NetworkState.backend === "nm") {
+            return enable ? "nmcli radio wifi on" : "nmcli radio wifi off";
+        }
+        let power = enable ? "on" : "off";
+        let rf = enable ? "unblock" : "block";
+        if (NetworkState.backend === "iwd") {
+            if (NetworkState.kind === "wifi" && NetworkState.iface !== "") {
+                return `iwctl device ${NetworkState.iface} set-property Powered ${power} || rfkill ${rf} wifi`;
+            }
+            return `iface=$(iwctl device list 2>/dev/null | awk '/station/{print $2; exit}'); [ -n "$iface" ] && iwctl device "$iface" set-property Powered ${power} || rfkill ${rf} wifi`;
+        }
+        return `rfkill ${rf} wifi`;
+    }
+
+    Connections {
+        target: NetworkState
+        function onBackendChanged() {
+            if (!radioProbe.running) radioProbe.running = true;
+        }
+    }
+
     Process {
         id: radioProbe
-        command: ["bash", "-c", "w=$(nmcli radio wifi 2>/dev/null); b=$(rfkill -n -o SOFT list bluetooth 2>/dev/null | head -n1); echo \"${w:-enabled}:${b:-unblocked}\""]
+        command: [
+            "bash", "-c",
+            NetworkState.backend === "nm"
+                ? "w=$(nmcli radio wifi 2>/dev/null); if [ -z \"$w\" ]; then r=$(rfkill -n -o SOFT list wifi 2>/dev/null | head -n1); [ \"$r\" = \"unblocked\" ] && w=enabled; [ \"$r\" = \"blocked\" ] && w=disabled; fi; b=$(rfkill -n -o SOFT list bluetooth 2>/dev/null | head -n1); echo \"${w:-unknown}:${b:-unknown}\""
+                : "r=$(rfkill -n -o SOFT list wifi 2>/dev/null | head -n1); if [ -n \"$r\" ]; then [ \"$r\" = \"unblocked\" ] && w=enabled || w=disabled; elif command -v iwctl >/dev/null 2>&1; then iface=$(iwctl device list 2>/dev/null | awk '/station/{print $2; exit}'); [ -n \"$iface\" ] && iwctl device \"$iface\" show 2>/dev/null | grep -qi \"Powered.*on\" && w=enabled || w=disabled; fi; b=$(rfkill -n -o SOFT list bluetooth 2>/dev/null | head -n1); echo \"${w:-unknown}:${b:-unknown}\""
+        ]
         running: true
         stdout: SplitParser {
             onRead: line => {
                 let p = line.trim().split(":");
-                if (p.length >= 2) {
-                    root.wifiOn = (p[0].trim() === "enabled");
-                    root.btOn = (p[1].trim() === "unblocked");
-                }
+                if (p.length < 2) return;
+                let wState = p[0].trim();
+                let bState = p[1].trim();
+                if (wState === "enabled") root.wifiOn = true;
+                else if (wState === "disabled") root.wifiOn = false;
+                else Logger.warn("QuickToggles", "Wi-Fi radio probe failed (no nmcli/rfkill/iwctl state)");
+
+                if (bState === "unblocked") root.btOn = true;
+                else if (bState === "blocked") root.btOn = false;
+                else Logger.warn("QuickToggles", "Bluetooth radio probe failed");
             }
         }
     }
 
     Repeater {
         model: [
-            { icon: "󰤨", onCmd: "nmcli radio wifi on", offCmd: "nmcli radio wifi off", kind: "wifi" },
+            { icon: "󰤨", kind: "wifi" },
             { icon: "󰂯", onCmd: "rfkill unblock bluetooth", offCmd: "rfkill block bluetooth", kind: "bt" },
             { icon: "󰕾", kind: "mute" },
             { icon: "󰂛", kind: "dnd" }
@@ -89,8 +122,8 @@ RowLayout {
                     if (k === "dnd") { NotificationState.toggleDnd(); Logger.debug("QuickToggles", `Toggled DND=${NotificationState.dnd}`); return; }
                     if (k === "wifi") {
                         root.wifiOn = !root.wifiOn;
-                        Logger.debug("QuickToggles", `Toggled Wi-Fi=${root.wifiOn}`);
-                        return HardwareState.runCmd(root.wifiOn ? btn.modelData.onCmd : btn.modelData.offCmd);
+                        Logger.debug("QuickToggles", `Toggled Wi-Fi=${root.wifiOn} (${NetworkState.backend})`);
+                        return HardwareState.runCmd(root.wifiToggleCmd(root.wifiOn));
                     }
                     if (k === "bt") {
                         root.btOn = !root.btOn;
