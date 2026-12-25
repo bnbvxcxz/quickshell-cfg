@@ -13,6 +13,7 @@ Item {
     property bool bold: Typography.globalBold
     property bool italic: Typography.globalItalic
     property bool centerWhenFit: true
+    property bool active: true
 
     readonly property real textW: Math.ceil(textElement.paintedWidth > 0 ? textElement.paintedWidth : textElement.implicitWidth)
     implicitWidth: textW
@@ -31,6 +32,7 @@ Item {
         font.family: Typography.family
         font.pixelSize: root.pixelSize
         font.bold: root.bold
+        font.weight: Typography.globalWeight
         font.italic: root.italic
 
         anchors.verticalCenter: parent.verticalCenter
@@ -41,7 +43,7 @@ Item {
             property real currentX: 0
 
             SequentialAnimation on currentX {
-                running: root.visible && root.overflows
+                running: root.visible && root.active && root.overflows
                 loops: Animation.Infinite
                 onRunningChanged: { if (!running) scrollAnim.currentX = 0; }
 
