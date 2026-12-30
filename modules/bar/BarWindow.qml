@@ -29,21 +29,11 @@ PanelWindow {
 
     implicitHeight: fullHeight
     WlrLayershell.exclusiveZone: fullHeight
-    color: Qt.alpha(Theme.background, Metrics.barOpacity)
+    color: "transparent"
 
     property bool appeared: false
-    margins.top: appeared ? 0 : -fullHeight
 
     SpringBehavior { id: springPresets; mode: "default" }
-
-    Behavior on margins.top {
-        SpringAnimation {
-            spring: springPresets.stiffnessVal
-            damping: springPresets.dampingVal
-            mass: 1.0
-            epsilon: 0.5
-        }
-    }
 
     Component.onCompleted: appeared = true
 
@@ -59,8 +49,21 @@ PanelWindow {
         return Math.max(Metrics.scaled(120, barWindow.screenScale), free);
     }
 
-    Item {
+    Rectangle {
         anchors.fill: parent
+        color: Qt.alpha(Theme.background, Metrics.barOpacity)
+
+        transform: Translate {
+            y: barWindow.appeared ? 0 : -barWindow.fullHeight
+            Behavior on y {
+                SpringAnimation {
+                    spring: springPresets.stiffnessVal
+                    damping: springPresets.dampingVal
+                    mass: 1.0
+                    epsilon: 0.5
+                }
+            }
+        }
 
         HoverHandler {
             onHoveredChanged: {
